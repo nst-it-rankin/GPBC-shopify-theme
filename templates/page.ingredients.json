@@ -1,5 +1,20 @@
 {
   "sections": {
+    "gpbc_ingredients_hero": {
+      "type": "GPBC-page-hero",
+      "settings": {
+        "bg_image": "",
+        "overlay_opacity": 40,
+        "section_height": 80,
+        "title": "Ingredients",
+        "text_color": "#ffffff",
+        "font_size_desktop": 64,
+        "font_size_mobile": 36,
+        "description": "Explore the story of each ingredient."
+      },
+      "blocks": {},
+      "block_order": []
+    },
     "gpbc_ingredients_by_type_main": {
       "type": "GPBC-ingredients-by-type",
       "blocks": {
@@ -83,6 +98,7 @@
     }
   },
   "order": [
+    "gpbc_ingredients_hero",
     "gpbc_ingredients_by_type_main",
     "main"
   ]
