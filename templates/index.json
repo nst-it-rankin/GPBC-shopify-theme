@@ -1,0 +1,173 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "gpbc_hero_fancy_6AeJF9": {
+      "type": "GPBC-hero-fancy",
+      "name": "Telepathic Video Blur",
+      "settings": {
+        "video_url": "https://cdn.shopify.com/videos/c/o/v/7b7f6dac3d194283bfc1cf88dd4ebdbb.mp4",
+        "blur_intensity": 20,
+        "tint_color": "#00000099",
+        "text_position": "flex-start",
+        "text_align": "left",
+        "text_color": "#ffffff",
+        "heading": "Golden Petal Bath Co.",
+        "subtext": "<p>Balls and other Balls</p>",
+        "button_label": "",
+        "button_link": ""
+      }
+    },
+    "gpbc_image_glass_Pd3BFK": {
+      "type": "GPBC-image-glass",
+      "name": "Telepathic Matrix",
+      "settings": {
+        "outer_padding": 40,
+        "inset_radius": 40,
+        "outer_bg_color": "#101010",
+        "desktop_height_mode": "full",
+        "desktop_position_x": "flex-start",
+        "desktop_position_y": "center",
+        "content_vertical_align": "center",
+        "mobile_height_mode": "fit",
+        "mobile_position_y": "flex-end",
+        "image": "shopify://shop_images/IMG_0894.jpg",
+        "card_color": "linear-gradient(180deg, rgba(43, 43, 43, 0.2), rgba(43, 43, 43, 0.3098) 100%)",
+        "text_color": "#ffffff",
+        "button_text_color": "#000000",
+        "heading": "balls balls balls",
+        "subtext": "<p>here come all the balls youve ever wanted</p>",
+        "button_label": "LEARN MORE",
+        "button_link": "shopify://pages/mission"
+      }
+    },
+    "gpbc_collection_grid_fgX7VP": {
+      "type": "GPBC-collection-grid",
+      "name": "GPBC Test Grid",
+      "settings": {
+        "heading": "",
+        "collection": "frontpage",
+        "layout_mode": "grid",
+        "desktop_columns": 5,
+        "products_to_show": 8,
+        "enable_mobile_slider": true,
+        "bg_color": "{{ shop.brand.colors.primary[0].background }}"
+      }
+    },
+    "gpbc_image_glass_ygDdqc": {
+      "type": "GPBC-image-glass",
+      "name": "Telepathic Matrix",
+      "settings": {
+        "outer_padding": 40,
+        "inset_radius": 40,
+        "outer_bg_color": "#101010",
+        "desktop_height_mode": "full",
+        "desktop_position_x": "flex-end",
+        "desktop_position_y": "center",
+        "content_vertical_align": "center",
+        "mobile_height_mode": "half",
+        "mobile_position_y": "flex-end",
+        "image": "shopify://shop_images/Vanilla_bean_darkened_2.jpg",
+        "card_color": "linear-gradient(180deg, rgba(43, 43, 43, 0.2), rgba(43, 43, 43, 0.3098) 100%)",
+        "text_color": "#ffffff",
+        "button_text_color": "#000000",
+        "heading": "in grediams",
+        "subtext": "<p>we make them with red 40 we love red 40</p>",
+        "button_label": "LEARN MORE",
+        "button_link": "shopify://pages/mission"
+      }
+    },
+    "gpbc_image_glass_wDciym": {
+      "type": "GPBC-image-glass",
+      "name": "Telepathic Matrix",
+      "settings": {
+        "outer_padding": 40,
+        "inset_radius": 40,
+        "outer_bg_color": "#101010",
+        "desktop_height_mode": "full",
+        "desktop_position_x": "flex-start",
+        "desktop_position_y": "center",
+        "content_vertical_align": "center",
+        "mobile_height_mode": "half",
+        "mobile_position_y": "flex-end",
+        "image": "shopify://shop_images/MG_0541.jpg",
+        "card_color": "linear-gradient(180deg, rgba(43, 43, 43, 0.2), rgba(43, 43, 43, 0.3098) 100%)",
+        "text_color": "#ffffff",
+        "button_text_color": "#000000",
+        "heading": "made with man hands",
+        "subtext": "<p>thats kinda hot</p>",
+        "button_label": "See our Process",
+        "button_link": "shopify://pages/process"
+      }
+    },
+    "horizontal_accordion_4iD68p": {
+      "type": "horizontal-accordion",
+      "blocks": {
+        "card_bz38jr": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/MG_0541.jpg",
+            "title": "Process",
+            "description": "Gently Exfoliating",
+            "link": "shopify://pages/process"
+          }
+        },
+        "card_9MrxVW": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/Vanilla_bean_darkened_jpg.jpg",
+            "title": "Ingredients",
+            "description": "Gently Exfoliating",
+            "link": "shopify://pages/ingredients"
+          }
+        },
+        "card_zVqJER": {
+          "type": "card",
+          "settings": {
+            "image": "shopify://shop_images/MG_1087.jpg",
+            "title": "Founder",
+            "description": "Gently Exfoliating",
+            "link": "shopify://pages/founder"
+          }
+        }
+      },
+      "block_order": [
+        "card_bz38jr",
+        "card_9MrxVW",
+        "card_zVqJER"
+      ],
+      "name": "Horizontal Accordion",
+      "settings": {
+        "bg_color": "{{ shop.brand.colors.primary[0].background }}",
+        "desktop_height": 80,
+        "mobile_height": 55,
+        "padding_v": 35
+      }
+    },
+    "ethereal_journal": {
+      "type": "ethereal-journal",
+      "settings": {
+        "blog": "news",
+        "heading": "The Journal",
+        "link_text": "View Archive",
+        "post_limit": 6
+      }
+    }
+  },
+  "order": [
+    "gpbc_hero_fancy_6AeJF9",
+    "gpbc_image_glass_Pd3BFK",
+    "gpbc_collection_grid_fgX7VP",
+    "gpbc_image_glass_ygDdqc",
+    "gpbc_image_glass_wDciym",
+    "horizontal_accordion_4iD68p",
+    "ethereal_journal"
+  ]
+}

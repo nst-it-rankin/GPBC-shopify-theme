@@ -1,0 +1,281 @@
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  /* Section Container */
+  .ai-section-{{ ai_gen_id }} {
+    background: transparent;
+    width: 100%;
+    max-width: 100vw;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 60px 0;
+    position: relative; /* Needed for arrow positioning */
+  }
+
+  .ai-header-{{ ai_gen_id }} {
+    padding: 0 40px;
+    margin-bottom: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+  }
+
+  .ai-title-{{ ai_gen_id }} {
+    margin: 0;
+    font-size: 2.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* The Main Scroller */
+  .ai-scroller-{{ ai_gen_id }} {
+    display: flex;
+    gap: 30px;
+    overflow-x: auto;
+    padding: 0 40px 40px 40px;
+    scrollbar-width: none; 
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth; /* Smooth scrolling for arrows */
+  }
+
+  .ai-scroller-{{ ai_gen_id }}::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Navigation Arrows - Desktop Only */
+  .ai-nav-arrow-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+  }
+
+  .ai-nav-arrow-{{ ai_gen_id }}:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .ai-nav-prev-{{ ai_gen_id }} { left: 20px; }
+  .ai-nav-next-{{ ai_gen_id }} { right: 20px; }
+
+  @media screen and (max-width: 749px) {
+    .ai-nav-arrow-{{ ai_gen_id }} {
+      display: none; /* Hide on mobile */
+    }
+  }
+
+  /* Card Component */
+  .ai-card-{{ ai_gen_id }} {
+    position: relative;
+    flex: 0 0 300px;
+    height: 520px;
+    border-radius: 30px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #000;
+    transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  @media screen and (min-width: 750px) {
+    .ai-card-{{ ai_gen_id }} {
+      flex: 0 0 420px;
+    }
+  }
+
+  .ai-img-wrapper-{{ ai_gen_id }} {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .ai-img-wrapper-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1), filter 1.2s ease;
+  }
+
+  .ai-card-{{ ai_gen_id }}::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 20%, rgba(0,0,0,0.9) 100%);
+    z-index: 2;
+  }
+
+  .ai-content-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 40px;
+    z-index: 3;
+    color: #fff;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 100%;
+  }
+
+  /* Reveal logic */
+  .ai-desc-{{ ai_gen_id }}, .ai-read-more-{{ ai_gen_id }} {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  .ai-card-{{ ai_gen_id }}:hover .ai-desc-{{ ai_gen_id }},
+  .ai-card-{{ ai_gen_id }}:hover .ai-read-more-{{ ai_gen_id }},
+  .ai-card-{{ ai_gen_id }}.is-active .ai-desc-{{ ai_gen_id }},
+  .ai-card-{{ ai_gen_id }}.is-active .ai-read-more-{{ ai_gen_id }} {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .ai-card-{{ ai_gen_id }}:hover .ai-img-wrapper-{{ ai_gen_id }} img,
+  .ai-card-{{ ai_gen_id }}.is-active .ai-img-wrapper-{{ ai_gen_id }} img {
+    transform: scale(1.1);
+    filter: brightness(0.5) blur(3px);
+  }
+
+  /* Fancy Scrollbar */
+  .ai-scrollbar-container-{{ ai_gen_id }} {
+    padding: 0 40px;
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .ai-scrollbar-track-{{ ai_gen_id }} {
+    width: 100%;
+    max-width: 500px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.1);
+    position: relative;
+  }
+
+  .ai-scrollbar-thumb-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: #fff;
+    transition: transform 0.1s linear;
+  }
+{% endstyle %}
+
+<div class="ai-section-{{ ai_gen_id }}">
+  <div class="ai-header-{{ ai_gen_id }}">
+    <h3 class="ai-title-{{ ai_gen_id }}">Ingredients</h3>
+    <span style="font-size: 10px; letter-spacing: 3px; text-decoration: underline; cursor: pointer; text-transform: uppercase;">View All</span>
+  </div>
+
+  <div class="ai-nav-arrow-{{ ai_gen_id }} ai-nav-prev-{{ ai_gen_id }}" onclick="scrollGrid('prev')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+  </div>
+  <div class="ai-nav-arrow-{{ ai_gen_id }} ai-nav-next-{{ ai_gen_id }}" onclick="scrollGrid('next')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+  </div>
+
+  <div class="ai-scroller-{{ ai_gen_id }}" id="ai-scroller-{{ ai_gen_id }}">
+    {% liquid
+      assign ingredients = product.metafields.custom[block.settings.metaobject_field_key].value
+    %}
+
+    {% for ingredient in ingredients %}
+      <div class="ai-card-{{ ai_gen_id }}" onclick="toggleLuxuryItem(this)">
+        <div class="ai-img-wrapper-{{ ai_gen_id }}">
+          {% if ingredient[block.settings.image_field_key] %}
+            <img src="{{ ingredient[block.settings.image_field_key] | image_url: width: 1200 }}" alt="{{ ingredient[block.settings.name_field_key] }}" loading="lazy">
+          {% else %}
+            {{ 'image' | placeholder_svg_tag }}
+          {% endif %}
+        </div>
+
+        <div class="ai-content-{{ ai_gen_id }}">
+          <div class="ai-desc-{{ ai_gen_id }}">
+            {{ ingredient[block.settings.description_field_key] }}
+          </div>
+          <h3 class="ai-name-{{ ai_gen_id }}">{{ ingredient[block.settings.name_field_key] }}</h3>
+          {% if ingredient.system.url %}
+            <a href="{{ ingredient.system.url }}" class="ai-read-more-{{ ai_gen_id }}">Read More</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="ai-scrollbar-container-{{ ai_gen_id }}">
+    <div class="ai-scrollbar-track-{{ ai_gen_id }}">
+      <div class="ai-scrollbar-thumb-{{ ai_gen_id }}" id="ai-thumb-{{ ai_gen_id }}"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const scroller = document.getElementById('ai-scroller-{{ ai_gen_id }}');
+    const thumb = document.getElementById('ai-thumb-{{ ai_gen_id }}');
+
+    function updateScrollbar() {
+      const ratio = scroller.clientWidth / scroller.scrollWidth;
+      const thumbWidth = ratio * 100;
+      thumb.style.width = thumbWidth + '%';
+
+      const scrollPercent = scroller.scrollLeft / (scroller.scrollWidth - scroller.clientWidth);
+      const translateX = scrollPercent * (thumb.parentElement.clientWidth - thumb.clientWidth);
+      thumb.style.transform = `translateX(${translateX || 0}px)`;
+    }
+
+    // ARROW NAVIGATION LOGIC
+    window.scrollGrid = function(direction) {
+      const scrollAmount = scroller.clientWidth * 0.8; // Scroll 80% of view
+      if (direction === 'next') {
+        scroller.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      } else {
+        scroller.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+      }
+    };
+
+    scroller.addEventListener('scroll', updateScrollbar);
+    window.addEventListener('resize', updateScrollbar);
+    window.addEventListener('load', updateScrollbar);
+    document.addEventListener('shopify:section:load', updateScrollbar);
+
+    window.toggleLuxuryItem = function(element) {
+      if (window.matchMedia("(max-width: 749px)").matches) {
+        element.classList.toggle('is-active');
+      }
+    };
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Unified Growth Scroller",
+  "settings": [
+    { "type": "text", "id": "metaobject_field_key", "label": "Metafield Key", "default": "main_ingredients" },
+    { "type": "text", "id": "image_field_key", "label": "Image Field", "default": "stock_photo" },
+    { "type": "text", "id": "name_field_key", "label": "Name Field", "default": "ingredient_name" },
+    { "type": "text", "id": "description_field_key", "label": "Description Field", "default": "ingredient_description" }
+  ],
+  "presets": [{ "name": "Unified Growth Scroller" }]
+}
+{% endschema %}

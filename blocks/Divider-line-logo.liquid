@@ -1,0 +1,159 @@
+{% comment %}
+  This section creates a visual divider with an icon in the center.
+  - You can customize the color, width, and thickness of the line.
+  - You can choose from a preset list of icons and adjust their size.
+{% endcomment %}
+
+{%- liquid
+  assign color = section.settings.color
+  assign thickness = section.settings.thickness
+  assign width = section.settings.width
+  assign icon_size = section.settings.icon_size
+  assign selected_icon = section.settings.icon
+-%}
+
+<div
+  class="page-width"
+  style="--divider-color: {{ color }}; --divider-width: {{ width }}%; --divider-thickness: {{ thickness }}px; --icon-size: {{ icon_size }}px;"
+>
+  <div class="divider-with-icon">
+    <div class="divider-line"></div>
+    <span class="divider-icon">
+      {%- if selected_icon == 'star' -%}
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z"></path></svg>
+      {%- elsif selected_icon == 'diamond' -%}
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.13 2.13a1 1 0 00-1.26 0L2.13 10.87a1 1 0 000 1.26l8.74 8.74a1 1 0 001.26 0l8.74-8.74a1 1 0 000-1.26L12.13 2.13z"></path></svg>
+      {%- elsif selected_icon == 'circle' -%}
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path></svg>
+      {%- endif -%}
+    </span>
+    <div class="divider-line"></div>
+  </div>
+</div>
+
+{% comment %} Schema.org markup for SEO {% endcomment %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPageElement",
+  "name": "Visual Divider",
+  "description": "A decorative divider used to separate content sections on the page."
+}
+</script>
+
+
+{% comment %}
+  Section Styles
+  - Uses CSS Custom Properties to easily pass Liquid variables.
+{% endcomment %}
+<style>
+  .divider-with-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--divider-width, 100%);
+    margin: 2rem auto;
+  }
+
+  .divider-line {
+    flex-grow: 1;
+    height: var(--divider-thickness, 1px);
+    background-color: var(--divider-color, #cccccc);
+  }
+
+  .divider-icon {
+    padding: 0 1rem; /* Adjusts spacing around the icon */
+    line-height: 0; /* Prevents extra vertical space */
+  }
+
+  .divider-icon svg {
+    width: var(--icon-size, 24px);
+    height: var(--icon-size, 24px);
+    fill: var(--divider-color, #cccccc);
+  }
+</style>
+
+
+{% comment %}
+  Shopify Section Schema
+  - These are the settings that appear in the Theme Editor.
+{% endcomment %}
+{% schema %}
+{
+  "name": "Divider with Icon",
+  "tag": "section",
+  "class": "shopify-section-divider",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Style Settings"
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Color",
+      "default": "#CCCCCC",
+      "info": "Applies to both the line and the icon."
+    },
+    {
+      "type": "range",
+      "id": "thickness",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Line thickness",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "width",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Section width",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Icon Settings"
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "options": [
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "diamond",
+          "label": "Diamond"
+        },
+        {
+          "value": "circle",
+          "label": "Circle"
+        }
+      ],
+      "default": "star"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 12,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "label": "Icon size",
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "Divider with Icon"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,196 @@
+<section class="gpbc-parallax-section">
+  {% for block in section.blocks %}
+    <div class="gpbc-slide">
+      <div class="gpbc-bg" style="background-image: url({{ block.settings.background | image_url: width: 2000 }});"></div>
+      <div class="gpbc-content">
+        <h2>{{ block.settings.heading }}</h2>
+        <p>{{ block.settings.subtext }}</p>
+      </div>
+    </div>
+  {% endfor %}
+</section>
+
+<style>
+.gpbc-parallax-section {
+  width: 100%;
+}
+
+.gpbc-slide {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden; /* ensures bg stays inside */
+}
+
+.gpbc-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%; /* make it exactly slide height */
+  background-size: cover;
+  background-position: center;
+  z-index: 0;
+}
+
+.gpbc-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  text-align: center;
+  color: #fff;
+  max-width: 700px;
+  padding: 2rem;
+}
+
+.gpbc-content h2 {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.gpbc-content p {
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+</style>
+
+<script>
+const slides = document.querySelectorAll(".gpbc-slide");
+
+window.addEventListener("scroll", () => {
+  const scrollTop = window.scrollY;
+
+  slides.forEach(slide => {
+    const bg = slide.querySelector(".gpbc-bg");
+    const slideTop = slide.offsetTop;
+    const slideHeight = slide.offsetHeight;
+
+    // Only move the bg slightly relative to scroll
+    const offset = (scrollTop - slideTop) * 0.2;
+    bg.style.transform = `translateY(${offset}px)`;
+  });
+});
+</script>
+
+
+{% schema %}
+{
+  "name": "Parallax Scrolling Text",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Color Settings"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading Color",
+      "default": "#F0F0F0"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Image Overlay Color",
+      "info": "This adds a color layer over the images to improve text readability.",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Overlay Opacity",
+      "default": 0.4
+    },
+    {
+      "type": "header",
+      "content": "Layout & Behavior"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "section_height",
+      "min": 1,
+      "max": 5,
+      "step": 0.1,
+      "label": "Section Scroll Height",
+      "info": "Determines scroll length. '1' means one panel is visible. '2' means each panel is visible for twice the screen height. Higher numbers mean slower transitions.",
+      "default": 1.5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image_panel",
+      "name": "Image Panel",
+      "limit": 5,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Background Image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Announce Something Bold"
+        },
+        {
+          "type": "richtext",
+          "id": "subheading",
+          "label": "Subheading",
+          "default": "<p>Use this space to elaborate on your announcement. Describe a product, share a story, or highlight a feature.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Parallax Scrolling Text",
+      "blocks": [
+        {
+          "type": "image_panel",
+          "settings": {
+            "heading": "Discover Our New Collection",
+            "subheading": "<p>Hand-crafted pieces designed to inspire.</p>"
+          }
+        },
+        {
+          "type": "image_panel",
+          "settings": {
+            "heading": "Built with Sustainable Materials",
+            "subheading": "<p>Style that feels good and does good for the planet.</p>"
+          }
+        },
+        {
+          "type": "image_panel",
+          "settings": {
+            "heading": "Free Shipping on All Orders",
+            "subheading": "<p>Get your new favorite items delivered to your door, on us.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

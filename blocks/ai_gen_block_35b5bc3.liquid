@@ -1,0 +1,507 @@
+{% doc %}
+  @prompt
+    how meta objects entries in cards, its going to be multiple metaobjects entries that are in a product metafield, still doenst read the metafield which is acually meta object entries
+
+{% enddoc %}
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% assign metafield_namespace = block.settings.metafield_namespace %}
+{% assign metafield_key = block.settings.metafield_key %}
+{% assign metafield_value_raw = product.metafields[metafield_namespace][metafield_key] %}
+{% assign main_ingredient = product.metafields.custom.main_ingredients.value %}
+
+
+
+{% if metafield_value_raw and metafield_value_raw.value != blank %}
+  {% assign metafield_value = metafield_value_raw.value %}
+ 
+{% style %}
+.swiper-container {
+  width: 100%;
+  max-width: 90vw;
+  overflow-y: visible;
+  overflow-x: auto;
+  position: relative;
+  box-sizing: border-box;
+  padding-top: 20px;
+  padding: 0 1rem; 
+   -webkit-overflow-scrolling: touch; 
+    scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.swiper-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.swiper-wrapper {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+padding-top: 20px;
+}
+
+.swiper-slide {
+  flex-shrink: 0;
+  width: 80vw; 
+  max-width: 250px; 
+  box-sizing: border-box;
+  margin-right: 16px;
+   background-color: {{ section.settings.color_scheme.settings.background }} !important;
+
+}
+  .ai-metaobject-card-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    border-radius: {{ block.settings.card_border_radius }}px;
+    overflow: hidden;
+    background-color: {{ block.settings.card_background }};
+    height: 100%;
+    width: 100%;
+    flex-grow: 1;
+    background-color: {{ main_ingredient.css_color | default: section.settings.color_scheme.settings.background }};
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  }
+
+  .ai-metaobject-card-{{ ai_gen_id }}:hover {
+  transform: translateY(-10px);
+}
+
+
+  .ai-metaobject-card-image-{{ ai_gen_id }} {
+    width: 100%;
+    position: relative;
+    padding-bottom: {{ block.settings.image_aspect_ratio }}%;
+    overflow: hidden;
+  border-radius: 500px;
+
+  }
+
+  .ai-metaobject-card-image-{{ ai_gen_id }} img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    top: 0;
+    left: 0;
+  }
+
+  .ai-metaobject-card-image-placeholder-{{ ai_gen_id }} {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f4f4f4;
+    top: 0;
+    left: 0;
+  }
+
+  .ai-metaobject-card-image-placeholder-{{ ai_gen_id }} svg {
+    width: 50%;
+    height: 50%;
+    opacity: 0.5;
+  }
+
+  .ai-metaobject-card-content-{{ ai_gen_id }} {
+    padding: {{ block.settings.content_padding }}px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .ai-metaobject-card-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    margin-top: -10px;
+
+    color: {{ block.settings.title_color }};
+    {% if block.settings.title_uppercase %}
+      text-transform: uppercase;
+    {% endif %}
+  }
+
+  .ai-metaobject-card-description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.text_size }}px;
+    color: {{ block.settings.text_color }};
+    margin-bottom: 15px;
+    flex-grow: 1;
+  }
+
+  .ai-metaobject-card-link-{{ ai_gen_id }} {
+    display: inline-block;
+    font-size: {{ block.settings.button_text_size }}px;
+    padding: 8px 16px;
+    background-color: {{ block.settings.button_background }};
+    color: {{ block.settings.button_text_color }};
+    text-decoration: none;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    margin-top: auto;
+    text-align: center;
+    transition: background-color 0.3s, color 0.3s;
+    align-self: {% if block.settings.button_full_width %}stretch{% else %}flex-start{% endif %};
+  }
+
+  .ai-metaobject-card-link-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_background_hover }};
+    color: {{ block.settings.button_text_color_hover }};
+  }
+
+  .ai-metaobject-empty-{{ ai_gen_id }} {
+    padding: 40px;
+    text-align: center;
+    background-color: #1E1E1E;
+
+  }
+{% endstyle %}
+
+  {% assign metafield_namespace = block.settings.metafield_namespace %}
+  {% assign metafield_key = block.settings.metafield_key %}
+  
+  {% if metafield_namespace != blank and metafield_key != blank %}
+    {% assign metafield_value = product.metafields[metafield_namespace][metafield_key].value %}
+    
+    {% if metafield_value != blank %}
+<link rel="stylesheet" href="{{ 'swiper.css' | asset_url }}">
+  <script src="{{ 'swiper.min.js' | asset_url }}" defer></script>
+
+  <div class="swiper-container ai-metaobject-cards-{{ ai_gen_id }}">
+    <div class="swiper-wrapper">
+      {% for metaobject in metafield_value offset: 3 %}
+ <div class="swiper-slide" style="width: 100px;">
+    <a href="/pages/ingredients/{{ metaobject.system.handle }}" class="ai-metaobject-card-{{ ai_gen_id }}" style="text-decoration: none;">
+            <div class="ai-metaobject-card-image-{{ ai_gen_id }}">
+              {% assign image = metaobject[block.settings.image_field] %}
+              {% if image and image.value != blank %}
+                <img src="{{ image.value | image_url: width: 800 }}" 
+                     alt="{{ metaobject[block.settings.title_field].value | escape }}" 
+                     loading="lazy" 
+                     width="800" 
+                     height="{{ 800 | times: block.settings.image_aspect_ratio | divided_by: 100 | round }}">
+              {% else %}
+                <div class="ai-metaobject-card-image-placeholder-{{ ai_gen_id }}">
+                  {{ 'image' | placeholder_svg_tag }}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="ai-metaobject-card-content-{{ ai_gen_id }}">
+              {% assign title = metaobject[block.settings.title_field] %}
+              {% if title and title.value != blank %}
+                <h3 class="ai-metaobject-card-title-{{ ai_gen_id }}">{{ title.value }}</h3>
+              {% endif %}
+
+              {% assign description = metaobject[block.settings.description_field] %}
+              {% if description and description.value != blank %}
+                <div class="ai-metaobject-card-description-{{ ai_gen_id }}">{{ description.value }}</div>
+              {% endif %}
+
+      </div>
+    </a>
+  </div>
+  {%  endfor %}
+    </div>
+
+    <!-- Swiper controls -->
+    <div class="swiper-button-prev"></div>
+    <div class="swiper-button-next"></div>
+    <div class="swiper-pagination"></div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if(typeof Swiper !== 'undefined') {
+new Swiper('.swiper-container.ai-metaobject-cards-{{ ai_gen_id }}', {
+  slidesPerView: {{ block.settings.columns_mobile | default: 1 }},
+  spaceBetween: 20,
+  loop: true,
+  pagination: {
+    el: '.swiper-pagination',
+    clickable: true,
+  },
+  navigation: {
+    nextEl: '.swiper-button-next',
+    prevEl: '.swiper-button-prev',
+  },
+  autoplay: {
+    delay: 3000,
+    disableOnInteraction: false,
+  },
+  breakpoints: {
+    768: {
+      slidesPerView: 2,
+    },
+    1024: {
+      slidesPerView: {{ block.settings.columns_desktop | default: 3 }},
+    },
+  },
+});
+      } else {
+        console.warn('Swiper is not defined');
+      }
+    });
+  </script>
+
+{% else %}
+  <div class="ai-metaobject-empty-{{ ai_gen_id }}">
+    <p>No metaobject entries found in the product metafield.</p>
+  </div>
+{% endif %}
+{% endif %}
+ {% endif %}
+ {% schema %}
+{
+  "name": "Product Metaobjects",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Metafield Settings"
+    },
+    {
+      "type": "text",
+      "id": "metafield_namespace",
+      "label": "Metafield namespace",
+      "info": "The namespace of the product metafield (e.g., 'custom')"
+    },
+    {
+      "type": "text",
+      "id": "metafield_key",
+      "label": "Metafield key",
+      "info": "The key of the product metafield containing metaobject references"
+    },
+    {
+      "type": "header",
+      "content": "Metaobject Fields"
+    },
+    {
+      "type": "text",
+      "id": "title_field",
+      "label": "Title field",
+      "default": "title",
+      "info": "Field name for the title (e.g., 'title')"
+    },
+    {
+      "type": "text",
+      "id": "description_field",
+      "label": "Description field",
+      "default": "description",
+      "info": "Field name for the description (e.g., 'description')"
+    },
+    {
+      "type": "text",
+      "id": "image_field",
+      "label": "Image field",
+      "default": "image",
+      "info": "Field name for the image (e.g., 'image')"
+    },
+    {
+      "type": "text",
+      "id": "url_field",
+      "label": "URL field",
+      "default": "url",
+      "info": "Field name for the URL (e.g., 'url')"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "label": "Columns on desktop"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap between cards",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Card Style"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Card border radius",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "shadow_opacity",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "%",
+      "label": "Shadow opacity",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "content_padding",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "label": "Content padding",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "range",
+      "id": "image_aspect_ratio",
+      "min": 40,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Image aspect ratio",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 14,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Title size",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "checkbox",
+      "id": "title_uppercase",
+      "label": "Title uppercase",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Text size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#333333"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Learn more"
+    },
+    {
+      "type": "range",
+      "id": "button_text_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Button text size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Button background",
+      "default": "#000f9f"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_background_hover",
+      "label": "Button hover background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color_hover",
+      "label": "Button hover text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Button border radius",
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "button_full_width",
+      "label": "Full width button",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Metaobjects"
+    }
+  ],
+}
+{% endschema %}

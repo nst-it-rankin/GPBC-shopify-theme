@@ -1,0 +1,322 @@
+{%- comment -%}
+  GPBC SEO Strategy: 
+  1. Blog: Tells Google this is a collection of articles.
+  2. Breadcrumbs: Helps Google understand the path (Home > Journal).
+  3. BlogPosting: Individual data for each card in the gallery.
+{%- endcomment -%}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Blog",
+      "@id": "{{ shop.url }}{{ blog.url }}",
+      "name": "{{ blog.title | escape }}",
+      "description": "A collection of rituals, botanical insights, and quiet moments by Golden Petal Bath Co.",
+      "url": "{{ shop.url }}{{ blog.url }}",
+      "publisher": {
+        "@type": "Organization",
+        "name": "{{ shop.name | escape }}",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "{{ settings.logo | img_url: 'master' }}"
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "{{ shop.url }}"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "{{ blog.title | escape }}",
+          "item": "{{ shop.url }}{{ blog.url }}"
+        }
+      ]
+    }
+    {% for article in blog.articles %}
+    ,{
+      "@type": "BlogPosting",
+      "headline": "{{ article.title | escape }}",
+      "image": "{{ article.image | img_url: '1200x' }}",
+      "datePublished": "{{ article.published_at | date: '%Y-%m-%dT%H:%M:%SZ' }}",
+      "dateModified": "{{ article.updated_at | date: '%Y-%m-%dT%H:%M:%SZ' }}",
+      "author": {
+        "@type": "Person",
+        "name": "{{ article.author | escape }}"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "{{ shop.name | escape }}"
+      },
+      "description": "{{ article.excerpt | strip_html | escape }}",
+      "url": "{{ shop.url }}{{ article.url }}"
+    }
+    {% endfor %}
+  ]
+}
+</script>
+
+{% schema %}
+{
+  "name": "GPBC Blog Gallery",
+  "tag": "section",
+  "class": "section-blog-gallery",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Gallery Appearance"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Gallery Heading",
+      "default": "The Journal",
+      "info": "This appears at the top of your blog feed."
+    },
+    {
+      "type": "range",
+      "id": "post_limit",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "label": "Posts to show",
+      "default": 6
+    },
+    {
+      "type": "header",
+      "content": "Brand Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#101010"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#D1D1D1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "GPBC Blog Gallery",
+      "settings": {
+        "title": "The Journal"
+      }
+    }
+  ]
+}
+{% endschema %}
+
+
+{%- style -%}
+  /* Section Base */
+  .gpbc-blog-gallery {
+    background-color: #101010;
+    padding: 80px 0;
+    color: #D1D1D1;
+    overflow: hidden;
+  }
+
+  /* Filtering Nav */
+  .gpbc-filter-nav {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 60px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .filter-item {
+    cursor: pointer;
+    opacity: 0.4;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+
+  .filter-item.active, .filter-item:hover {
+    opacity: 1;
+  }
+
+  /* The Grid & Cards */
+  .gpbc-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .gpbc-card {
+    background: transparent; /* Removed card background as requested */
+    display: flex;
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  /* Reveal animation on scroll */
+  .gpbc-card.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Mobile: 1/6 Text, 5/6 Image */
+  @media (max-width: 767px) {
+    .gpbc-card { height: 40vh; min-height: 220px; }
+    .gpbc-card-content { width: 20%; padding: 20px 15px; border-right: 1px solid rgba(255,255,255,0.05); }
+    .gpbc-card-image-wrap { width: 80%; }
+  }
+
+  /* Desktop: 1/6 Text, 5/6 Image */
+  @media (min-width: 768px) {
+    .gpbc-card { height: 550px; }
+    .gpbc-card-content { 
+      width: 16.6%; 
+      min-width: 220px;
+      max-width: 400px;
+      padding: 60px 30px; 
+      display: flex; 
+      flex-direction: column; 
+      justify-content: flex-start;
+      border-right: 1px solid rgba(255,255,255,0.05);
+      background: transparent;
+      z-index: 2;
+      position: relative;
+      overflow: visible;
+    }
+
+    .gpbc-card-preview {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #D1D1D1;
+      margin-bottom: 16px;
+      word-break: break-word;
+      z-index: 2;
+      position: relative;
+      background: transparent;
+      overflow: visible;
+    }
+    .gpbc-card-image-wrap { width: 83.4%; overflow: hidden; }
+    
+    .gpbc-card:nth-child(even) { flex-direction: row-reverse; }
+    .gpbc-card:nth-child(even) .gpbc-card-content { border-right: none; border-left: 1px solid rgba(255,255,255,0.05); }
+  }
+
+  /* Micro-interactions */
+  .gpbc-card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: 25px;
+    filter: grayscale(20%); /* Softened look */
+  }
+
+  .gpbc-card:hover .gpbc-card-image {
+    transform: scale(1.05);
+    filter: grayscale(0%);
+  }
+
+  .gpbc-card-title {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    transition: color 0.3s ease;
+  }
+
+  .gpbc-card:hover .gpbc-card-title {
+    color: #FFFFFF;
+  }
+
+  .gpbc-card-excerpt {
+    font-size: 0.75rem;
+    line-height: 1.8;
+    opacity: 0.5;
+    margin-bottom: 20px;
+  }
+
+  .hidden { display: none; }
+{%- endstyle -%}
+
+
+
+<section class="gpbc-blog-gallery">
+  <div class="gpbc-filter-nav">
+    <span class="filter-item active" onclick="filterBlog('all')">All</span>
+    {% for tag in blog.all_tags %}
+      <span class="filter-item" onclick="filterBlog('{{ tag | handle }}')">{{ tag }}</span>
+    {% endfor %}
+  </div>
+
+  <div class="gpbc-grid" id="blog-grid">
+    {% for article in blog.articles %}
+      <article> <a href="{{ article.url }}" class="gpbc-card article-item" data-tags="{% for tag in article.tags %}{{ tag | handle }} {% endfor %}">
+          <div class="gpbc-card-content">
+            <h2 class="gpbc-card-title">{{ article.title }}</h2>
+            <div class="gpbc-card-preview">
+              {{ article.content | strip_html | truncatewords: 30 }}
+            </div>
+            <p class="gpbc-card-excerpt">{{ article.excerpt | strip_html | truncatewords: 12 }}</p>
+          </div>
+          <div class="gpbc-card-image-wrap">
+            <img class="gpbc-card-image" src="{{ article.image | img_url: '1400x' }}" alt="{{ article.title }}" loading="lazy">
+          </div>
+        </a>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<script>
+// Intersection Observer for the "Transition In" effect
+const observerOptions = { threshold: 0.1 };
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+    }
+  });
+}, observerOptions);
+
+document.querySelectorAll('.gpbc-card').forEach(card => observer.observe(card));
+
+// Smooth Filter Logic
+function filterBlog(tag) {
+  const items = document.querySelectorAll('.article-item');
+  document.querySelectorAll('.filter-item').forEach(f => f.classList.remove('active'));
+  event.target.classList.add('active');
+
+  items.forEach(item => {
+    item.style.opacity = '0';
+    setTimeout(() => {
+      const itemTags = item.getAttribute('data-tags');
+      if (tag === 'all' || itemTags.includes(tag)) {
+        item.classList.remove('hidden');
+        setTimeout(() => item.style.opacity = '1', 50);
+      } else {
+        item.classList.add('hidden');
+      }
+    }, 400);
+  });
+}
+</script>

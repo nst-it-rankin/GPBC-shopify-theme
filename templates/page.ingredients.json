@@ -1,0 +1,89 @@
+{
+  "sections": {
+    "gpbc_ingredients_by_type_main": {
+      "type": "GPBC-ingredients-by-type",
+      "blocks": {
+        "type_clays": {
+          "type": "type",
+          "settings": {
+            "type_value": "Clays",
+            "title": "Clays",
+            "blurb": "<p>Many bath bombs use bright synthetic dyes that can be harsh on the skin. At Golden Petal Bath Co., we choose mineral-rich clays—French pink, Cambrian blue, Brazilian purple—that color gently while caring for your skin. They soothe, nourish, and draw out impurities, turning each bath into a quiet, luxurious moment of self-care that feels as serene as it looks.</p>"
+          }
+        },
+        "type_essential_oils": {
+          "type": "type",
+          "settings": {
+            "type_value": "Essential Oils",
+            "title": "Essential Oils",
+            "blurb": "<p>Carefully curated and thoughtfully chosen, our ingredients blend nature and science to create gentle, effective luxury for your skin and senses. Explore the story of each element — from mineral-rich clays to soothing botanicals and skin-loving botanicals — and see the quiet power that transforms your bath into a truly indulgent ritual.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "type_clays",
+        "type_essential_oils"
+      ],
+      "settings": {
+        "type_field_key": "type",
+        "image_field_key": "stock_photo",
+        "name_field_key": "ingredient_name",
+        "description_field_key": "how_we_use_it",
+        "untype_label": "Other Ingredients",
+        "untype_blurb": ""
+      }
+    },
+    "main": {
+      "type": "main-page",
+      "blocks": {
+        "heading": {
+          "type": "text",
+          "name": "Title",
+          "settings": {
+            "text": "<h1>{{ closest.page.title }}</h1>",
+            "width": "100%",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "h2",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "color": "var(--color-foreground)",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "page-content": {
+          "type": "page-content",
+          "settings": {},
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "heading",
+        "page-content"
+      ],
+      "disabled": true,
+      "settings": {
+        "content_direction": "column",
+        "gap": 32,
+        "color_scheme": "",
+        "padding-block-start": 40,
+        "padding-block-end": 80
+      }
+    }
+  },
+  "order": [
+    "gpbc_ingredients_by_type_main",
+    "main"
+  ]
+}

@@ -1,0 +1,81 @@
+{% comment %}
+  About Us: Glassmorphic Feature Section
+  Customizable section for About Us page with progressive blur and glassmorphism.
+{% endcomment %}
+<section class="about-glass-section" style="background: {{ section.settings.bg_color }}; color: {{ section.settings.text_color }};">
+  <div class="about-glass-bg"></div>
+  <div class="about-glass-content">
+    <h2>{{ section.settings.heading }}</h2>
+    <p>{{ section.settings.text }}</p>
+    {% if section.settings.image != blank %}
+      <img src="{{ section.settings.image | img_url: '800x' }}" alt="About image" class="about-glass-image" />
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About Us Glass Feature",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Our Story" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Share your brand's story, values, and mission here." },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "color", "id": "bg_color", "label": "Background Color", "default": "#101010" },
+    { "type": "color", "id": "text_color", "label": "Text Color", "default": "#222222" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color Scheme (optional)", "default": "Color Theme 1" }
+  ],
+  "presets": [
+    { "name": "About Us Glass Feature" }
+  ]
+}
+{% endschema %}
+
+{% style %}
+.about-glass-section {
+  position: relative;
+  padding: 60px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+.about-glass-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.18);
+  box-shadow: 0 8px 32px 0 rgba(31,38,135,0.18);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  border-radius: 24px;
+  z-index: 1;
+}
+.about-glass-content {
+  position: relative;
+  z-index: 2;
+  max-width: 700px;
+  text-align: center;
+  color: #222;
+}
+.about-glass-image {
+  margin-top: 32px;
+  border-radius: 16px;
+  max-width: 100%;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+@media (max-width: 749px) {
+  .about-glass-section {
+    padding: 32px 0;
+    min-height: 260px;
+  }
+  .about-glass-bg {
+    max-width: 95vw;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 16px;
+  }
+  .about-glass-content {
+    max-width: 95vw;
+    padding: 0 8px;
+  }
+}
+{% endstyle %}

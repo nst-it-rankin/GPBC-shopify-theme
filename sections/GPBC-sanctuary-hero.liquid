@@ -1,0 +1,295 @@
+{% schema %}
+{
+  "name": "Sanctuary Hero",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero Image (Founder or Texture)"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Sub-heading",
+      "default": "Our Philosophy"
+    },
+    {
+      "type": "text",
+      "id": "title_main",
+      "label": "Main Heading",
+      "default": "The World is Loud."
+    },
+    {
+      "type": "text",
+      "id": "title_accent",
+      "label": "Italic Accent Heading",
+      "default": "Your Bath Shouldn't Be."
+    },
+    {
+      "type": "richtext",
+      "id": "body_text",
+      "label": "Body Text",
+      "default": "<p>We design for the moments between the chaos. Radical softness for the tired.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "EXPLORE THE RITUAL"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Base Color",
+      "default": "#0a0a0a"
+    },
+    {
+      "type": "color",
+      "id": "blob_one",
+      "label": "Glow Blob 1 Color",
+      "default": "#a88b7d"
+    },
+    {
+      "type": "color",
+      "id": "blob_two",
+      "label": "Glow Blob 2 Color",
+      "default": "#6b7c6b"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sanctuary Hero"
+    }
+  ]
+}
+{% endschema %}
+
+<div class="sanctuary-wrapper">
+  <div class="atmosphere-layer">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <div class="glass-card">
+    <div class="content-grid">
+      
+      <div class="image-container group">
+        {% if section.settings.hero_image != blank %}
+          <img 
+            src="{{ section.settings.hero_image | image_url: width: 800 }}" 
+            alt="{{ section.settings.hero_image.alt }}" 
+            class="hero-img"
+            loading="lazy"
+          >
+        {% else %}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {% endif %}
+        <div class="image-overlay"></div>
+      </div>
+
+      <div class="text-content">
+        <span class="eyebrow">{{ section.settings.subtitle }}</span>
+        
+        <h2 class="main-heading">
+          {{ section.settings.title_main }} <br>
+          <span class="italic-accent">{{ section.settings.title_accent }}</span>
+        </h2>
+
+        <div class="body-copy">
+          {{ section.settings.body_text }}
+        </div>
+
+        {% if section.settings.button_link != blank %}
+          <a href="{{ section.settings.button_link }}" class="glass-button">
+            {{ section.settings.button_label }}
+          </a>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Base Layout */
+  .sanctuary-wrapper {
+    position: relative;
+    width: 100%;
+    min-height: 90vh;
+    background-color: {{ section.settings.bg_color }};
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  /* Atmosphere Blobs (Animation) */
+  .atmosphere-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.3;
+    animation: float 10s infinite ease-in-out alternate;
+  }
+
+  .blob-1 {
+    top: -10%;
+    left: -10%;
+    width: 50vw;
+    height: 50vw;
+    background-color: {{ section.settings.blob_one }};
+    animation-delay: 0s;
+  }
+
+  .blob-2 {
+    bottom: -10%;
+    right: -10%;
+    width: 45vw;
+    height: 45vw;
+    background-color: {{ section.settings.blob_two }};
+    animation-delay: 2s;
+  }
+
+  @keyframes float {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(20px, 40px) scale(1.1); }
+  }
+
+  /* Glassmorphism Card */
+  .glass-card {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 1100px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-radius: 24px;
+    padding: 3rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  @media (min-width: 768px) {
+    .content-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+    .glass-card {
+      padding: 4rem;
+    }
+  }
+
+  /* Imagery & Grayscale Hover Effect */
+  .image-container {
+    position: relative;
+    height: 400px;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%);
+    transition: filter 0.8s ease;
+  }
+
+  .image-container:hover .hero-img {
+    filter: grayscale(0%);
+  }
+
+  .image-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 40%;
+    background: linear-gradient(to top, {{ section.settings.bg_color }}, transparent);
+    z-index: 2;
+  }
+
+  /* Typography & Details */
+  .text-content {
+    color: #e5e5e5;
+  }
+
+  .eyebrow {
+    font-family: var(--font-body-family); /* Uses your theme's sans font */
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: {{ section.settings.blob_one }}; /* Ties accent color to text */
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .main-heading {
+    font-family: var(--font-heading-family); /* Uses your theme's serif font */
+    font-size: 2.5rem;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    color: #ffffff;
+  }
+
+  .italic-accent {
+    font-style: italic;
+    opacity: 0.7;
+    font-weight: 300;
+  }
+
+  .body-copy p {
+    font-family: var(--font-body-family);
+    font-weight: 300;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 1rem;
+  }
+
+  /* Glass Button */
+  .glass-button {
+    display: inline-block;
+    margin-top: 2rem;
+    padding: 0.8rem 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 9999px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    transition: all 0.4s ease;
+    background: transparent;
+  }
+
+  .glass-button:hover {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+  }
+</style>

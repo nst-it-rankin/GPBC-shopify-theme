@@ -1,0 +1,227 @@
+{%- comment -%}
+  Shopify section for displaying large, responsive text.
+  - Uses CSS clamp() for fluid typography on mobile devices.
+  - Ensures long text wraps correctly to prevent layout overflow.
+{%- endcomment -%}
+
+{% doc %}
+  @prompt
+    large text
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-image-text-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: {{ block.settings.min_height }}px;
+    padding: {{ block.settings.padding }}px;
+    background-color: {{ block.settings.background_color }};
+    overflow: hidden;
+  }
+
+  .ai-image-text__content-{{ ai_gen_id }} {
+    position: relative;
+    text-align: {{ block.settings.text_alignment }};
+  }
+
+  .ai-image-text__heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.font_size }}px;
+    font-weight: {{ block.settings.font_weight }};
+    line-height: {{ block.settings.line_height }};
+    margin: 0;
+    color: {{ block.settings.text_color }};
+
+    {% if block.settings.text_shadow_enabled %}
+      text-shadow: {{ block.settings.text_shadow_x }}px {{ block.settings.text_shadow_y }}px {{ block.settings.text_shadow_blur }}px {{ block.settings.text_shadow_color }};
+    {% endif %}
+  }
+
+  /* --- MODIFIED CODE FOR BETTER MOBILE RESPONSIVENESS --- */
+  @media screen and (max-width: 749px) {
+    .ai-image-text__heading-{{ ai_gen_id }} {
+      /* This formula creates a fluid font size. It combines a base size 
+        (a fraction of the user's chosen font size) with a viewport-based size (4vw).
+        This makes the text scale smoothly with the screen width.
+      */
+      font-size: calc({{ block.settings.font_size | times: 0.25 }}px + 4vw);
+
+      /* This ensures that long words without spaces will wrap to the next line. */
+      word-break: break-word;
+    }
+    
+    .ai-image-text-{{ ai_gen_id }} {
+      /* Reducing height and padding on mobile is still a good idea. */
+      min-height: {{ block.settings.min_height | times: 0.5 }}px;
+      padding: {{ block.settings.padding | times: 0.5 }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-image-text-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-image-text__content-{{ ai_gen_id }}">
+    {% if block.settings.text != blank %}
+      <h1 class="ai-image-text__heading-{{ ai_gen_id }}">{{ block.settings.text }}</h1>
+    {% else %}
+      <h1 class="ai-image-text__heading-{{ ai_gen_id }}">Your Text Here</h1>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Large Text",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "AMAZING"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 20,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Font size",
+      "default": 120
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Normal" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi bold" },
+        { "value": "700", "label": "Bold" },
+        { "value": "800", "label": "Extra bold" },
+        { "value": "900", "label": "Black" }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "select",
+      "id": "line_height",
+      "label": "Line height",
+      "options": [
+        { "value": "0.8", "label": "Tight" },
+        { "value": "1", "label": "Normal" },
+        { "value": "1.2", "label": "Loose" }
+      ],
+      "default": "0.8"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Effects"
+    },
+    {
+      "type": "checkbox",
+      "id": "text_shadow_enabled",
+      "label": "Enable text shadow",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "text_shadow_x",
+      "min": -10,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Shadow horizontal offset",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "text_shadow_y",
+      "min": -10,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Shadow vertical offset",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "text_shadow_blur",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Shadow blur",
+      "default": 4
+    },
+    {
+      "type": "color",
+      "id": "text_shadow_color",
+      "label": "Shadow color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "min": 200,
+      "max": 800,
+      "step": 50,
+      "unit": "px",
+      "label": "Minimum height",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Padding",
+      "default": 40
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Large Text"
+    }
+  ]
+}
+{% endschema %}

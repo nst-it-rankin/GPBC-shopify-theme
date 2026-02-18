@@ -1,0 +1,53 @@
+{% comment %}
+  Renders the "GPBC Blended" Card (Locked & Stable).
+  - Taller Portrait Aspect Ratio
+  - Image "Dissolves" into the bottom color (No Zoom to maintain blend)
+  - 2 Tags only with Pipe Separator
+{% endcomment %}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign raw_color = product.metafields.custom.main_color.value | default: "#2C2C2C"
+  assign text_color = "#ffffff"
+-%}
+
+<div class="gpbc-blend-card" style="--card-bg: {{ raw_color }};">
+  
+  <a href="{{ product.url }}" class="gpbc-link-overlay">
+    <span class="visually-hidden">{{ product.title }}</span>
+  </a>
+
+  {% comment %} --- Top Section: Image --- {% endcomment %}
+  <div class="gpbc-blend-media">
+    {% if product.featured_image %}
+      {{ product.featured_image | image_url: width: 800 | image_tag: class: 'gpbc-blend-image', loading: 'lazy', alt: product.title }}
+    {% else %}
+      {{ 'product-1' | placeholder_svg_tag: 'gpbc-blend-image' }}
+    {% endif %}
+    
+    <div class="gpbc-blend-overlay"></div>
+  </div>
+
+  {% comment %} --- Bottom Section: Minimal Text --- {% endcomment %}
+  <div class="gpbc-blend-content">
+    
+    <div class="gpbc-header-row">
+      <h3 class="gpbc-title">{{ product.title | escape }}</h3>
+      <span class="gpbc-price">{{ product.price | money_without_trailing_zeros }}</span>
+    </div>
+
+    <div class="gpbc-tags-row">
+      {% for tag in product.tags limit: 2 %}
+        <span class="gpbc-tag-text">{{ tag | capitalize | replace: 'Benefit_', '' }}</span>
+        {% unless forloop.last %}
+          <span class="gpbc-pipe">|</span>
+        {% endunless %}
+      {% else %}
+        <span class="gpbc-tag-text">Restore</span>
+        <span class="gpbc-pipe">|</span>
+        <span class="gpbc-tag-text">Calm</span>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>

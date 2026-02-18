@@ -1,0 +1,283 @@
+{% comment %}
+  NST EDITORIAL LAYOUT V10 (Organic Fog Edition)
+  - Mobile: The blur is now an organic "thumbprint" of fog.
+  - It anchors to the RIGHT edge and radiates outward softly.
+  - No blocky shapes. No hard lines. pure vibes.
+  - 🐸 Debug Frog: This is the "Social" text look, but mirrored.
+{% endcomment %}
+
+<div class="editorial-container" style="background-color: {{ section.settings.bg_color }};">
+
+  {% comment %} --- THE FOGGY STICKY HEADER --- {% endcomment %}
+  <div class="sticky-apple-header-wrapper">
+    <div class="sticky-fog-cloud fog-cloud-style">
+      <h1 class="editorial-h1" style="color: {{ section.settings.header_color }};">
+        {{ section.settings.main_heading | default: "welcome to your memories" }}
+      </h1>
+    </div>
+  </div>
+
+  {% comment %} --- THE SCROLLING BLOCKS --- {% endcomment %}
+  <div class="editorial-blocks-wrapper">
+    {% for block in section.blocks %}
+      <div class="editorial-block block-type-{{ block.type }}" {{ block.shopify_attributes }}>
+        
+        {% case block.type %}
+          
+          {% comment %} HERO IMAGE {% endcomment %}
+          {% when 'hero_image' %}
+            <div class="hero-image-container">
+               {% if block.settings.the_image != blank %}
+                 {{ block.settings.the_image | image_url: width: 3000 | image_tag: loading: 'eager', class: 'editorial-img hero-img' }}
+               {% else %}
+                 {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg cursed-placeholder' }}
+               {% endif %}
+            </div>
+
+          {% comment %} SPLIT CONTENT {% endcomment %}
+          {% when 'split_content' %}
+            <div class="split-layout {% if block.settings.image_position == 'right' %}reverse-layout{% endif %}">
+              
+              <div class="split-image-side">
+                <div class="image-box-sketch">
+                  {% if block.settings.the_image != blank %}
+                    {{ block.settings.the_image | image_url: width: 1400 | image_tag: loading: 'lazy', class: 'editorial-img split-img' }}
+                  {% else %}
+                    {{ 'image' | placeholder_svg_tag: 'placeholder-svg cursed-placeholder' }}
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="split-text-side" style="color: {{ section.settings.text_color }};">
+                <div class="text-content-wrapper">
+                  
+                  <div class="fog-cloud-style h2-cloud">
+                    <h2 class="editorial-h2">{{ block.settings.block_heading | default: "Block Heading" }}</h2>
+                  </div>
+
+                  <div class="lower-text-body">
+                    {% if block.settings.subtitle != blank %}
+                      <p class="editorial-subtitle">{{ block.settings.subtitle }}</p>
+                    {% endif %}
+                    <div class="editorial-rte">
+                      {{ block.settings.block_text }}
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+
+        {% endcase %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+
+<style>
+  /* --- CSS SWAMP --- */
+
+  .editorial-container {
+    position: relative;
+    width: 100%;
+    overflow: visible; 
+  }
+
+  /* --- SHARED FOG STYLE (Base) --- */
+  .fog-cloud-style {
+    width: fit-content;
+    max-width: 100%;
+    /* Default Desktop/Header styling */
+    padding: 30px 80px 30px 40px; 
+    margin-left: -20px;
+    margin-right: -20px;
+    -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+    background: rgba(255, 255, 255, 0.2); 
+    -webkit-backdrop-filter: blur(40px) saturate(120%);
+    backdrop-filter: blur(40px) saturate(120%);
+    border-radius: 999px;
+  }
+
+  /* STICKY HEADER */
+  .sticky-apple-header-wrapper {
+    position: -webkit-sticky; 
+    position: sticky;
+    top: 60px; 
+    z-index: 50; 
+    pointer-events: none; 
+    padding: 0 40px; 
+    display: flex;
+    justify-content: flex-start;
+  }
+  .sticky-fog-cloud { pointer-events: auto; }
+
+  .editorial-h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 4rem); 
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    white-space: nowrap; 
+  }
+
+  .editorial-blocks-wrapper { position: relative; z-index: 1; }
+
+  .editorial-block {
+    position: relative; 
+    padding: 60px 40px;
+    border-bottom: 1px solid rgba(0,0,0,0.1); 
+  }
+
+  /* --- DESKTOP H2 (FLYING CLOUD) --- */
+  @media (min-width: 769px) {
+    .h2-cloud {
+      position: absolute;
+      top: 60px;  
+      right: 40px; 
+      z-index: 20; 
+      margin: 0;
+      text-align: right; 
+      padding: 20px 60px 20px 60px;
+    }
+    .lower-text-body { margin-top: 0; }
+  }
+
+  /* Hero adjustments */
+  .editorial-block:first-child.block-type-hero_image {
+    margin-top: -180px; 
+    padding: 0; 
+    z-index: 0;
+    border-bottom: none;
+  }
+  .hero-image-container { width: 100%; height: 100vh; overflow: hidden; }
+  .hero-img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+  .editorial-img.split-img { width: 100%; height: auto; display: block; border-radius: 4px; }
+
+  .split-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr; 
+    gap: 60px;
+    align-items: center; 
+  }
+  .split-layout.reverse-layout { grid-template-columns: 1fr 2fr; }
+  .split-layout.reverse-layout .split-image-side { order: 2; }
+  .split-layout.reverse-layout .split-text-side { order: 1; }
+
+  .editorial-h2 { font-size: 2.2rem; margin: 0; font-weight: 600; line-height: 1.1; }
+  .editorial-subtitle { font-family: monospace; text-transform: uppercase; font-size: 0.9rem; letter-spacing: 0.1em; opacity: 0.6; margin-bottom: 20px; }
+  .editorial-rte p { font-size: 1rem; line-height: 1.6; opacity: 0.9; }
+
+  /* --- MOBILE ARTSY LAYOUT --- */
+  @media (max-width: 768px) {
+    .sticky-apple-header-wrapper { top: 40px; padding: 0 20px; }
+    
+    .editorial-h1 { font-size: 2rem; }
+    .editorial-block { padding: 40px 20px; }
+    
+    .editorial-block:first-child.block-type-hero_image { margin-top: -140px; padding: 0; }
+    .hero-image-container { height: 100vh; }
+
+    .split-layout, .split-layout.reverse-layout {
+      grid-template-columns: 1fr;
+      gap: 0; 
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .split-image-side { order: 1 !important; width: 100%; }
+    .split-text-side { order: 2 !important; width: 100%; }
+    
+    .split-text-side {
+      margin-top: -100px;
+      position: relative;
+      z-index: 5;
+      padding-left: 0; 
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end; 
+      text-align: right;     
+    }
+
+    /* THE ORGANIC FOG (Mobile Only) */
+    .h2-cloud {
+       position: relative; 
+       top: auto; right: auto;
+       
+       border-radius: 0; /* No shapes allowed */
+       
+       margin-right: -20px; /* Bleed off screen right */
+       margin-left: 0;
+       width: auto;
+       
+       /* Huge padding creates the canvas for the fog */
+       padding: 40px 40px 40px 100px;
+
+       /* THE MASK: 
+          Radial Gradient anchored at 'right center'.
+          Black 40% = Solid opaque behind the text.
+          Transparent 100% = Fades out completely to the left.
+       */
+       -webkit-mask-image: radial-gradient(farthest-corner at right center, black 40%, transparent 100%);
+       mask-image: radial-gradient(farthest-corner at right center, black 40%, transparent 100%);
+       
+       /* Softer background opacity for that "barely there" look */
+       background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .editorial-h2 { font-size: 1.8rem; }
+    
+    .lower-text-body {
+      padding-right: 10px;
+      padding-top: 10px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+    }
+  }
+</style>
+
+
+{% schema %}
+{
+  "name": "NST Editorial Layout",
+  "settings": [
+    { "type": "header", "content": "Sticky Header (H1)" },
+    { "type": "text", "id": "main_heading", "label": "Main Sticky Heading", "default": "welcome to your memories" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Section Background", "default": "#ffffff" },
+    { "type": "color", "id": "header_color", "label": "Heading Color", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Block Text Color", "default": "#333333" }
+  ],
+  "blocks": [
+    {
+      "type": "hero_image",
+      "name": "Hero Image (Full Screen)",
+      "settings": [ { "type": "image_picker", "id": "the_image", "label": "Image" } ]
+    },
+    {
+      "type": "split_content",
+      "name": "Split Content (H2)",
+      "settings": [
+        { "type": "image_picker", "id": "the_image", "label": "Image" },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Image Position (Desktop)",
+          "options": [ {"value": "left", "label": "Left"}, {"value": "right", "label": "Right"} ],
+          "default": "left"
+        },
+        { "type": "text", "id": "block_heading", "label": "Block Heading (H2)", "default": "Section Topic" },
+        { "type": "text", "id": "subtitle", "label": "Subtitle / Category", "default": "EDITORIAL 001" },
+        { "type": "richtext", "id": "block_text", "label": "Body Text", "default": "<p>Some squiggly line text from the notebook.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "NST Editorial Layout",
+      "blocks": [ {"type": "hero_image"}, {"type": "split_content"}, {"type": "split_content", "settings": {"image_position": "right"}} ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,125 @@
+{% comment %}
+  GPBC Staggered Images (Snippet Mode)
+  - Rewritten to accept input from a parent block instead of looking for its own blocks.
+  - Supports up to 4 images via settings: image_1, heading_1, etc.
+{% endcomment %}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+
+{%- liquid
+  assign heading_font_size = heading_font_size | default: 32
+  assign subheading_font_size = subheading_font_size | default: 16
+  assign corner_radius = corner_radius | default: 0
+  assign section_bg_color = section_bg_color | default: 'transparent'
+  assign stagger_offset = stagger_offset | default: 40
+  assign vertical_spacing = vertical_spacing | default: 32
+  assign column_gap = column_gap | default: 32
+  
+  # Get settings from the passed block variable
+  assign b = grid_block.settings
+-%}
+
+<div class="staggered-grid-wrapper" style="background-color: {{ section_bg_color }};">
+  <div class="staggered-grid-section page-width">
+    
+    {%- comment -%}
+      Since blocks can't have sub-blocks, we loop through numbers 1-4 manually.
+    {%- endcomment -%}
+    {%- for i in (1..4) -%}
+      {%- liquid
+        assign img_key = 'image_' | append: i
+        assign heading_key = 'heading_' | append: i
+        assign sub_key = 'subheading_' | append: i
+        
+        assign image = b[img_key]
+        assign heading = b[heading_key]
+        assign subheading = b[sub_key]
+      -%}
+
+      {%- if image != blank -%}
+        <div class="staggered-block">
+          <div class="staggered-block__link-wrapper">
+            <div class="staggered-block__image-wrapper">
+              <img
+                src="{{ image | image_url: width: 1600 }}"
+                alt="{{ image.alt | escape }}"
+                loading="lazy"
+                class="staggered-block__image"
+              >
+            </div>
+
+            <div class="staggered-block__text-overlay">
+              <div>
+                {%- if heading != blank -%}<h3 class="staggered-block__heading">{{ heading | escape }}</h3>{%- endif -%}
+                {%- if subheading != blank -%}<p class="staggered-block__subheading">{{ subheading | escape }}</p>{%- endif -%}
+              </div>
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+
+  </div>
+</div>
+
+<style>
+  .staggered-grid-wrapper { width: 100%; overflow: hidden; }
+
+  .staggered-grid-section {
+    --heading-font-family: 'Montserrat', sans-serif;
+    --body-font-family: 'Anonymous Pro', monospace;
+    --heading-font-size: {{ heading_font_size }}px;
+    --subheading-font-size: {{ subheading_font_size }}px;
+    --corner-radius: {{ corner_radius }}px;
+    --stagger-offset: {{ stagger_offset }}%;
+    --vertical-spacing: {{ vertical_spacing }}px;
+    --column-gap: {{ column_gap }}px;
+    max-width: 1600px; 
+    margin: 0 auto;
+    padding: 1rem 1rem;
+  }
+
+  @media (min-width: 769px) {
+    .staggered-grid-section {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      align-items: start;
+      gap: var(--vertical-spacing) var(--column-gap);
+      padding-bottom: calc(var(--stagger-offset) + 1rem);
+    }
+    /* Stagger every second item */
+    .staggered-grid-section .staggered-block:nth-child(even) {
+      transform: translateY(var(--stagger-offset));
+    }
+    .staggered-block__image-wrapper {
+      padding-top: 62.5% !important; 
+      max-height: 350px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .staggered-grid-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--vertical-spacing);
+      padding: 2rem 1rem;
+    }
+  }
+
+  .staggered-block { position: relative; width: 100%; overflow: hidden; }
+  .staggered-block__image-wrapper { position: relative; padding-top: 125%; background: #101010; overflow: hidden; }
+  .staggered-block__image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+  .staggered-block:hover .staggered-block__image { transform: scale(1.05); }
+
+  .staggered-block__text-overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 2rem; color: #fff; pointer-events: none;
+    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 60%);
+  }
+  
+  .staggered-block__heading { font-family: var(--heading-font-family); font-size: var(--heading-font-size); margin: 0 0 0.5rem; }
+  .staggered-block__subheading { font-family: var(--body-font-family); font-size: var(--subheading-font-size); margin: 0; opacity: 0.8; }
+</style>

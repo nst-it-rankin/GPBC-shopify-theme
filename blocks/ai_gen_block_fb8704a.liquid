@@ -1,0 +1,213 @@
+{% comment %}
+  This code creates a video player section for Shopify.
+  - The video autoplays, is muted, and loops.
+  - You can customize the border radius for each corner individually.
+  - The video's height is set to 93% of the viewport height (vh).
+  - You can add padding to each side (top, bottom, left, right).
+{% endcomment %}
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% assign video_class = 'ai-fullscreen-video__video-' | append: ai_gen_id %}
+
+{% comment %}
+  The <style> tag contains all the CSS rules to control the appearance of the video player.
+{% endcomment %}
+{% style %}
+  .ai-fullscreen-video-{{ ai_gen_id }} {
+    height: {{ block.settings.video_height }}vh;
+    max-width: 90vw;
+    width: 100vw;
+   padding-top: {{ block.settings.padding_top }}px;
+    padding-bottom: {{ block.settings.padding_bottom }}px;
+    padding-left: 0 px;
+    padding-right: 0 px;
+    box-sizing: border-box; /* Ensures padding is included in the total width/height */
+  }
+
+  .ai-fullscreen-video__container-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden; /* Hides parts of the video that might go outside the rounded corners */
+    border-top-left-radius: {{ block.settings.border_radius_top_left }}px;
+    border-top-right-radius: {{ block.settings.border_radius_top_right }}px;
+    border-bottom-left-radius: {{ block.settings.border_radius_bottom_left }}px;
+    border-bottom-right-radius: {{ block.settings.border_radius_bottom_right }}px;
+  }
+
+  .ai-fullscreen-video__container-{{ ai_gen_id }} .{{ video_class }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* This makes the video FILL the container */
+  }
+
+  .ai-fullscreen-video__placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-fullscreen-video__placeholder-{{ ai_gen_id }} svg {
+    width: 100px;
+    height: 100px;
+    opacity: 0.5;
+  }
+  @media (max-width: 768px) {
+  .ai-fullscreen-video__container-{{ ai_gen_id }} .{{ video_class }} {
+    /* Re-enforcing these styles for mobile to prevent overrides */
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+{% endstyle %}
+
+{% comment %}
+  This is the main HTML structure for the video player.
+{% endcomment %}
+<div
+  class="ai-fullscreen-video-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-fullscreen-video__container-{{ ai_gen_id }}">
+    {% comment %} This Liquid 'if' statement checks if a video has been selected in the theme editor. {% endcomment %}
+    {% if block.settings.video %}
+      {% comment %} This correctly uses the 'video_tag' filter to generate the entire <video> element. {% endcomment %}
+      {{ block.settings.video | video_tag: class: video_class, autoplay: true, loop: true, muted: true, playsinline: true }}
+    {% else %}
+      {% comment %} If no video is selected, it shows a placeholder icon. {% endcomment %}
+      <div class="ai-fullscreen-video__placeholder-{{ ai_gen_id }}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="23 7 16 12 23 17 23 7"></polygon>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+        </svg>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% comment %}
+  This is the schema definition, which creates the settings you see in the Shopify theme editor.
+{% endcomment %}
+{% schema %}
+{
+  "name": "Fullscreen video",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Video"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video file"
+    },
+      {
+      "type": "range",
+      "id": "video_height",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "vh",
+      "label": "Video Height",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Border radius"
+    },
+    {
+      "type": "range",
+      "id": "border_radius_top_left",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Top left corner",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "border_radius_top_right",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Top right corner",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "border_radius_bottom_left",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom left corner",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "border_radius_bottom_right",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom right corner",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_left",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Left padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_right",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Right padding",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Fullscreen video"
+    }
+  ]
+}
+{% endschema %}

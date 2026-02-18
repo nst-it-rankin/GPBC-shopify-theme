@@ -1,0 +1,699 @@
+{%- style -%}
+  /* --- CSS VARIABLES --- */
+  :root {
+    --main-color: {{ section.settings.gradient_top }};
+    --end-color: {{ section.settings.gradient_bottom }};
+    --text-light: #ffffff;
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --btn-color: #ffffff;
+    --btn-text: #101010;
+  }
+
+  /* --- 1. GLOBAL ANIMATIONS --- */
+  .modern-content-container .content-inner > * {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: revealUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  
+  .modern-content-container .content-inner > *:nth-child(1) { animation-delay: 0.1s; }
+  .modern-content-container .content-inner > *:nth-child(2) { animation-delay: 0.2s; }
+  .modern-content-container .content-inner > *:nth-child(3) { animation-delay: 0.3s; }
+  .modern-content-container .content-inner > *:nth-child(4) { animation-delay: 0.4s; }
+  .modern-content-container .content-inner > *:nth-child(5) { animation-delay: 0.5s; }
+  .modern-content-container .content-inner > *:nth-child(6) { animation-delay: 0.6s; }
+
+  @keyframes revealUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* THE MOON ORBIT SPINNER */
+  .elegant-loader {
+    position: absolute; 
+    inset: 0; 
+    display: flex !important; 
+    align-items: center !important; 
+    justify-content: center !important;
+    pointer-events: none; opacity: 0; transition: opacity 0.2s ease;
+    z-index: 10;
+  }
+  
+  .spinner-ring {
+    width: 24px; height: 24px;
+    border: 3px solid rgba(0, 0, 0, 0.1);
+    border-left-color: #000000 !important; 
+    border-radius: 50%;
+    animation: spin-orbit 0.8s linear infinite;
+  }
+  
+  @keyframes spin-orbit {
+    from { transform: rotate(0deg); } to { transform: rotate(360deg); }
+  }
+
+  /* --- 2. LAYOUT --- */
+  .modern-wrapper { display: flex; flex-wrap: wrap; background: linear-gradient(to bottom, var(--main-color) 0%, var(--end-color) 100%); color: var(--text-light); min-height: 100vh; font-family: var(--font-body-family); }
+  .modern-image-container { flex: 1.2; min-width: 50%; position: relative; display: flex; align-items: center; justify-content: center; padding: 40px; overflow: hidden; }
+  .modern-image-container img { width: 100%; max-width: 500px; height: auto; object-fit: contain; z-index: 2; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.5)); transition: transform 0.5s ease-out; }
+  .modern-content-container { flex: 1; min-width: 350px; padding: 80px 60px; display: flex; flex-direction: column; justify-content: center; background: transparent; }
+  .content-inner { max-width: 500px; width: 100%; }
+  
+  .modern-title { font-family: var(--font-heading-family); font-size: 3rem; font-weight: 700; line-height: 1.1; margin-bottom: 20px; color: var(--text-light); }
+  .modern-price { font-size: 1.5rem; margin-bottom: 20px; opacity: 0.9; }
+  .modern-text-block { line-height: 1.6; color: #cccccc; margin-bottom: 20px; font-size: 1rem; }
+  .modern-text-block a { color: var(--text-light); text-decoration: underline; }
+  .read-more-link { display: inline-block; color: var(--text-light); font-weight: bold; text-decoration: none; margin-bottom: 20px; border-bottom: 1px solid transparent; }
+  .read-more-link:hover { border-bottom: 1px solid white; }
+
+  /* --- 3. DETAILS --- */
+  .variant-fieldset { margin-bottom: 20px; border: none; padding: 0; }
+  .variant-label { display:block; margin-bottom: 8px; font-weight:bold; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.7); }
+  .variant-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+  .variant-pill-input { display: none; }
+  .variant-pill-label { padding: 10px 20px; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; border-radius: 30px; font-size: 0.9rem; transition: all 0.2s; background: transparent; color: white; }
+  .variant-pill-label:hover { border-color: white; background: rgba(255,255,255,0.1); }
+  .variant-pill-input:checked + .variant-pill-label { background: white; color: black; border-color: white; box-shadow: 0 0 15px rgba(255,255,255,0.3); }
+  .variant-pill-label.is-disabled { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; border-style: dashed; }
+
+  .spec-row { display: flex; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid var(--glass-border); font-size: 0.95rem; transition: background 0.3s; }
+  .spec-row:first-of-type { border-top: 1px solid var(--glass-border); }
+  .spec-row:hover { background: var(--glass-bg); padding-left: 10px; padding-right: 10px; margin-left: -10px; margin-right: -10px; border-radius: 4px; }
+  .spec-label { font-weight: bold; } .spec-value { color: #cccccc; text-align: right; }
+
+  .icons-row-container { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; margin-bottom: 30px; padding: 20px 0; border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border); }
+  .icon-item { display: flex; align-items: center; gap: 12px; flex: 1; }
+  .feature-icon { width: 32px; height: 32px; object-fit: contain; }
+  .feature-text { font-size: 0.8rem; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; line-height: 1.2; color: var(--text-light); }
+
+  /* --- 4. BUTTONS & FORMS --- */
+  .buy-block { margin-top: 30px; }
+  .form-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-top: 10px; }
+  .qty-label { font-weight: bold; font-size: 1.1rem; }
+  .qty-circle-wrapper { display: flex; align-items: center; gap: 15px; }
+  .qty-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--glass-border); background: transparent; color: white; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .qty-btn:hover { border-color: white; background: white; color: black; }
+  .qty-circle-wrapper input { background: transparent; border: none; color: white; width: 30px; text-align: center; font-size: 1.1rem; font-family: var(--font-body-family); }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .modern-btn, .sticky-btn {
+    appearance: none; -webkit-appearance: none;
+    position: relative; overflow: hidden;
+    cursor: pointer; border: none;
+    display: flex !important; 
+    align-items: center !important; 
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  /* MAIN BUTTON */
+  .modern-btn { 
+    width: 100%; height: 60px; 
+    background-color: var(--btn-color); color: var(--btn-text); 
+    border-radius: 50px; 
+    font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; 
+    transition: transform 0.2s; 
+  }
+  .modern-btn:hover { transform: scale(1.02); }
+  .modern-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .modern-btn .add-to-cart-text,
+  .modern-btn .add-to-cart__added {
+    position: absolute; 
+    inset: 0; left: 0; right: 0;
+    display: flex !important; 
+    justify-content: center !important; 
+    align-items: center !important;
+    width: 100%; height: 100%;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  
+  .modern-btn .add-to-cart__added { opacity: 0; pointer-events: none; }
+  .modern-btn.is-loading .add-to-cart-text { opacity: 0; transform: translate(0, -20px); }
+  .modern-btn.is-loading .elegant-loader { opacity: 1; }
+  .modern-btn[data-added='true'] .add-to-cart-text { opacity: 0; }
+  .modern-btn[data-added='true'] .elegant-loader { opacity: 0; }
+  .modern-btn[data-added='true'] .add-to-cart__added { opacity: 1; }
+
+  /* --- 5. STICKY BAR (THE ELEVATOR) --- */
+  .sticky-bar { 
+    /* POSITIONING */
+    position: fixed; 
+    bottom: 20px; 
+    left: 50%;
+    
+    /* WIDTH: Always wide, never changes. No transitions on width. */
+    width: 90%; 
+    max-width: 500px;
+    height: auto;
+    
+    /* INITIAL STATE: Down in the basement (hidden) */
+    transform: translate(-50%, 150%);
+    opacity: 0;
+    
+    background: rgba(30, 30, 30, 0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); 
+    border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 50px; z-index: 999; color: white; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    font-family: var(--font-body-family, sans-serif);
+    
+    /* ANIMATION: Only move up/down and fade */
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease;
+  }
+  
+  .sticky-bar.active { 
+    /* ACTIVE STATE: Up on the ground floor (visible) */
+    transform: translate(-50%, 0); 
+    opacity: 1;
+  }
+
+  .sticky-wrapper { 
+    display: flex; justify-content: space-between; align-items: center; 
+    width: 100%; gap: 15px; padding: 10px 20px; 
+    opacity: 1; /* Always visible inside */
+  }
+
+  .sticky-info { display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; flex: 1; }
+  .sticky-title { font-weight: 600; font-size: 0.9rem; }
+  .sticky-price-text { font-size: 0.9rem; opacity: 0.7; }
+  .sticky-form { display: flex; align-items: center; gap: 10px; }
+
+  .sticky-qty-container { 
+    display: flex; align-items: center; 
+    background: rgba(255,255,255,0.1); border-radius: 30px; height: 40px; padding: 0 5px;
+  }
+  .sticky-qty-btn { background: transparent; border: none; color: white; width: 25px; font-size: 1.2rem; cursor: pointer; }
+  
+  .sticky-qty-input { 
+    width: 30px; background: transparent !important; border: none; color: white; 
+    text-align: center; font-weight: 600; -moz-appearance: textfield; 
+  }
+
+  /* STICKY BUTTON */
+  .sticky-btn { 
+    background: white; color: black; border: none; 
+    width: 100px; height: 40px; border-radius: 30px; 
+    font-size: 0.8rem; font-weight: 800; text-transform: uppercase; 
+    transition: transform 0.2s;
+  }
+  .sticky-btn:hover { transform: scale(1.03); }
+
+  .sticky-btn .add-to-cart-text,
+  .sticky-btn .add-to-cart__added {
+    position: absolute; inset: 0;
+    display: flex !important; justify-content: center !important; align-items: center !important;
+    width: 100%; height: 100%;
+    transition: opacity 0.3s ease;
+  }
+  
+  .sticky-btn.is-loading .add-to-cart-text { opacity: 0; }
+  .sticky-btn.is-loading .elegant-loader { opacity: 1; }
+  .sticky-btn[data-added='true'] .add-to-cart-text { opacity: 0; }
+  .sticky-btn[data-added='true'] .elegant-loader { opacity: 0; }
+  .sticky-btn[data-added='true'] .add-to-cart__added { opacity: 1; }
+
+  .checkmark-burst { width: 22px; height: 22px; overflow: visible; stroke: currentColor; }
+  .tick { stroke-dasharray: 50; stroke-dashoffset: 50; transition: stroke-dashoffset 0.4s ease 0.2s; }
+  [data-added='true'] .tick { stroke-dashoffset: 0; }
+
+  @media (max-width: 768px) {
+    .modern-wrapper { flex-direction: column; }
+    .modern-image-container { min-height: 50vh; padding: 60px 20px; }
+    .modern-content-container { padding: 40px 25px; }
+    .sticky-bar.active { width: 95%; bottom: 15px; }
+    .desktop-only { display: none !important; }
+    .icons-row-container { flex-wrap: wrap; }
+    .icon-item { min-width: 45%; margin-bottom: 10px; }
+  }
+{%- endstyle -%}
+
+<div class="modern-wrapper">
+
+  <div class="modern-image-container">
+    {% if product.featured_image %}
+      <img src="{{ product.featured_image | image_url: width: 1200 }}" 
+           alt="{{ product.featured_image.alt | escape }}"
+           id="MainProductImage"
+           loading="lazy">
+    {% else %}
+      {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+    {% endif %}
+  </div>
+
+  <div class="modern-content-container">
+    <div class="content-inner">
+      
+      {% for block in section.blocks %}
+        {% case block.type %}
+          
+          {% when 'title' %}
+            <h1 class="modern-title" {{ block.shopify_attributes }}>{{ product.title }}</h1>
+            
+          {% when 'price' %}
+            <div class="modern-price" id="PriceContainer" {{ block.shopify_attributes }}>
+              {{ product.selected_or_first_available_variant.price | money }}
+            </div>
+
+          {% when 'text' %}
+            <div class="modern-text-block" {{ block.shopify_attributes }}>
+              {{ block.settings.text_content }}
+            </div>
+          
+          {% when 'read_more' %}
+             <a href="#details" class="read-more-link" {{ block.shopify_attributes }}>{{ block.settings.text }}</a>
+
+          {% when 'variant_picker' %}
+             {%- unless product.has_only_default_variant -%}
+               <div class="variant-picker-block" {{ block.shopify_attributes }}>
+                 {%- for option in product.options_with_values -%}
+                   <fieldset class="variant-fieldset">
+                     <label class="variant-label">{{ option.name }}</label>
+                     <div class="variant-pills">
+                       {%- for value in option.values -%}
+                         <input type="radio" 
+                                id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
+                                name="{{ option.name }}"
+                                value="{{ value | escape }}"
+                                form="product-form-{{ section.id }}"
+                                class="variant-pill-input"
+                                {% if option.selected_value == value %}checked{% endif %}
+                         >
+                         <label for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}" class="variant-pill-label">
+                           {{ value }}
+                         </label>
+                       {%- endfor -%}
+                     </div>
+                   </fieldset>
+                 {%- endfor -%}
+               </div>
+             {%- endunless -%}
+
+          {% when 'spec_row' %}
+            <div class="spec-row" {{ block.shopify_attributes }}>
+              <span class="spec-label">{{ block.settings.label }}</span>
+              <span class="spec-value">{{ block.settings.value }}</span>
+            </div>
+          
+          {% when 'icon_row' %}
+            <div class="icons-row-container" {{ block.shopify_attributes }}>
+              {% if block.settings.icon_1 or block.settings.text_1 != blank %}
+                <div class="icon-item">
+                  {% if block.settings.icon_1 %}
+                    {{ block.settings.icon_1 | image_url: width: 60 | image_tag: class: 'feature-icon', loading: 'lazy' }}
+                  {% endif %}
+                  {% if block.settings.text_1 != blank %}
+                    <span class="feature-text">{{ block.settings.text_1 }}</span>
+                  {% endif %}
+                </div>
+              {% endif %}
+              {% if block.settings.icon_2 or block.settings.text_2 != blank %}
+                <div class="icon-item">
+                   {% if block.settings.icon_2 %} {{ block.settings.icon_2 | image_url: width: 60 | image_tag: class: 'feature-icon', loading: 'lazy' }} {% endif %}
+                   <span class="feature-text">{{ block.settings.text_2 }}</span>
+                </div>
+              {% endif %}
+              {% if block.settings.icon_3 or block.settings.text_3 != blank %}
+                <div class="icon-item">
+                   {% if block.settings.icon_3 %} {{ block.settings.icon_3 | image_url: width: 60 | image_tag: class: 'feature-icon', loading: 'lazy' }} {% endif %}
+                   <span class="feature-text">{{ block.settings.text_3 }}</span>
+                </div>
+              {% endif %}
+            </div>
+
+          {% when 'spacer' %}
+            <div style="height: {{ block.settings.height }}px;" {{ block.shopify_attributes }}></div>
+
+          {% when 'buy_buttons' %}
+            <div class="buy-block" {{ block.shopify_attributes }}>
+              <form method="post" action="{{ routes.cart_add_url }}" class="custom-cart-form" id="product-form-{{ section.id }}">
+                <input type="hidden" name="id" class="main-variant-id" value="{{ product.selected_or_first_available_variant.id }}">
+
+                <div class="form-row">
+                   <span class="qty-label">Quantity.</span>
+                   <div class="qty-circle-wrapper">
+                     <button type="button" class="qty-btn" onclick="this.parentNode.querySelector('input').stepDown()">−</button>
+                     <input type="number" id="quantity" name="quantity" value="1" min="1">
+                     <button type="button" class="qty-btn" onclick="this.parentNode.querySelector('input').stepUp()">+</button>
+                   </div>
+                </div>
+
+                <button type="submit" name="add" class="modern-btn animated-atc" {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}>
+                  <span class="add-to-cart-text">
+                    {% if product.selected_or_first_available_variant.available %}
+                      <span class="atc-price-label">{{ product.selected_or_first_available_variant.price | money }} — Add to Cart</span>
+                    {% else %}
+                      Sold Out
+                    {% endif %}
+                  </span>
+
+                  <div class="elegant-loader">
+                    <div class="spinner-ring" style="border-left-color: #000;"></div>
+                  </div>
+                  
+                  <span class="add-to-cart__added">
+                      <svg class="checkmark-burst" viewBox="0 0 52 52">
+                        <path class="tick" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                      </svg>
+                      <span class="added-label" style="color: black; font-weight:bold; margin-left: 8px;">Added</span>
+                  </span>
+                </button>
+
+              </form>
+            </div>
+
+          {% when '@app' %}
+            {% render block %}
+
+        {% endcase %}
+      {% endfor %}
+    
+    </div>
+  </div>
+
+</div>
+
+<div id="sticky-cart-bar" class="sticky-bar">
+  <div class="sticky-wrapper">
+    <div class="sticky-info">
+      <span class="sticky-title">{{ product.title }}</span>
+      {% if section.settings.sticky_show_price %}
+        <span style="opacity: 0.5; margin: 0 5px;">—</span>
+        <span class="sticky-price-text" id="StickyPrice">{{ product.selected_or_first_available_variant.price | money }}</span>
+      {% endif %}
+    </div>
+    
+    <form method="post" action="{{ routes.cart_add_url }}" class="sticky-form custom-cart-form">
+      <input type="hidden" name="id" class="sticky-variant-id" value="{{ product.selected_or_first_available_variant.id }}">
+      
+      {% if section.settings.sticky_show_qty %}
+        <div class="sticky-qty-container desktop-only">
+           <button type="button" class="sticky-qty-btn" onclick="this.parentNode.querySelector('input').stepDown()">−</button>
+           <input type="number" name="quantity" value="1" min="1" class="sticky-qty-input">
+           <button type="button" class="sticky-qty-btn" onclick="this.parentNode.querySelector('input').stepUp()">+</button>
+        </div>
+      {% endif %}
+
+      <button type="submit" class="sticky-btn animated-atc" {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}>
+         <span class="add-to-cart-text">{% if product.selected_or_first_available_variant.available %}Add{% else %}Sold{% endif %}</span>
+         
+         <div class="elegant-loader">
+            <div class="spinner-ring" style="border-left-color: #000; border-color: rgba(0,0,0,0.1);"></div>
+         </div>
+         
+         <span class="add-to-cart__added">
+            <svg class="checkmark-burst" viewBox="0 0 52 52">
+                <path class="tick" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+            </svg>
+         </span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script type="application/json" id="ProductJson-{{ section.id }}">
+  {{ product.variants | json }}
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    
+    // --- 1. VARIANT SELECTION ---
+    const productVariants = JSON.parse(document.getElementById('ProductJson-{{ section.id }}').innerHTML);
+    const pillInputs = document.querySelectorAll('.variant-pill-input');
+    
+    if (pillInputs.length > 0) {
+      pillInputs.forEach(input => {
+        input.addEventListener('change', function() {
+          const selectedOptions = Array.from(document.querySelectorAll('.variant-pill-input:checked')).map(i => i.value);
+          
+          const matchedVariant = productVariants.find(variant => {
+            return variant.options.every((optionValue, index) => {
+              return optionValue === selectedOptions[index];
+            });
+          });
+
+          if (matchedVariant) {
+            document.querySelector('.main-variant-id').value = matchedVariant.id;
+            document.querySelector('.sticky-variant-id').value = matchedVariant.id;
+            
+            const formatMoney = (cents) => '$' + (cents / 100).toFixed(2);
+            const newPrice = formatMoney(matchedVariant.price);
+            
+            const priceEl = document.getElementById('PriceContainer');
+            const stickyPriceEl = document.getElementById('StickyPrice');
+            const btnLabel = document.querySelector('.atc-price-label');
+
+            if(priceEl) priceEl.innerText = newPrice;
+            if(stickyPriceEl) stickyPriceEl.innerText = newPrice;
+
+            const mainBtn = document.querySelector('.modern-btn');
+            const stickyBtn = document.querySelector('.sticky-btn');
+
+            if (matchedVariant.available) {
+              if(btnLabel) btnLabel.innerText = `${newPrice} — Add to Cart`;
+              mainBtn.disabled = false;
+              stickyBtn.disabled = false;
+              if(stickyBtn.querySelector('.add-to-cart-text')) stickyBtn.querySelector('.add-to-cart-text').innerText = 'Add';
+            } else {
+              if(btnLabel) btnLabel.innerText = `Sold Out`;
+              mainBtn.disabled = true;
+              stickyBtn.disabled = true;
+              if(stickyBtn.querySelector('.add-to-cart-text')) stickyBtn.querySelector('.add-to-cart-text').innerText = 'Sold';
+            }
+            
+            const newUrl = new URL(window.location);
+            newUrl.searchParams.set('variant', matchedVariant.id);
+            window.history.replaceState(null, '', newUrl);
+
+            if (matchedVariant.featured_image) {
+               const mainImg = document.getElementById('MainProductImage');
+               if(mainImg) mainImg.src = matchedVariant.featured_image.src;
+            }
+          }
+        });
+      });
+    }
+
+    // --- 2. STICKY SCROLL ---
+    const stickyBar = document.getElementById('sticky-cart-bar');
+    const mainButton = document.querySelector('.modern-btn');
+    
+    if (mainButton && stickyBar) {
+      function handleScroll() {
+        const buttonRect = mainButton.getBoundingClientRect();
+        if (buttonRect.bottom < 0) { 
+          stickyBar.classList.add('active'); 
+        } else { 
+          stickyBar.classList.remove('active'); 
+        }
+      }
+      window.addEventListener('scroll', handleScroll);
+    }
+
+    // --- 3. ADD TO CART ---
+    function addToCart(form) {
+      const submitButton = form.querySelector('button[type="submit"]');
+      
+      const variantInput = form.querySelector('[name="id"]');
+      if (!variantInput || !variantInput.value) {
+        alert("Please select a variant.");
+        return;
+      }
+
+      if(submitButton) {
+        submitButton.classList.add('is-loading'); 
+        submitButton.disabled = true;
+      }
+
+      const formData = new FormData(form);
+
+      fetch(window.Shopify.routes.root + 'cart/add.js', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => {
+        if (response.ok) return response.json();
+        return response.json().then(err => { throw new Error(err.description || 'Unprocessable Content'); });
+      })
+      .then(addedItem => {
+        return fetch(window.Shopify.routes.root + 'cart.js');
+      })
+      .then(res => res.json())
+      .then(cart => {
+        const eventData = {
+          data: { itemCount: cart.item_count, source: 'product-form-component', cart: cart }
+        };
+        window.dispatchEvent(new CustomEvent('cart:update', { bubbles: true, detail: eventData }));
+        document.documentElement.dispatchEvent(new CustomEvent('cart:update', { bubbles: true, detail: eventData }));
+        
+        const selectors = ['[data-ref="cartBubbleCount"]', '.cart-count-bubble', '#cart-icon-bubble span', '[data-cart-count]'];
+        selectors.forEach(sel => {
+           document.querySelectorAll(sel).forEach(el => {
+             if (el) {
+               el.innerText = cart.item_count;
+               el.classList.remove('hidden');
+               el.closest('.hidden')?.classList.remove('hidden');
+             }
+           });
+        });
+
+        if(submitButton) {
+          submitButton.classList.remove('is-loading');
+          submitButton.setAttribute('data-added', 'true');
+          
+          setTimeout(() => {
+            submitButton.removeAttribute('data-added');
+            submitButton.disabled = false;
+          }, 3000);
+        }
+      })
+      .catch(error => {
+        console.error("❌ ERROR:", error);
+        if(submitButton) {
+          submitButton.classList.remove('is-loading');
+          submitButton.disabled = false;
+        }
+        alert("Could not add item: " + error.message);
+      });
+    }
+
+    document.querySelectorAll('.custom-cart-form').forEach(form => {
+      form.addEventListener('submit', function(event) {
+        event.preventDefault();
+        addToCart(this);
+      });
+    });
+    
+    console.log("🐸 Debug: Specificity wars engaged. !important flags raised.");
+  });
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "http://schema.org/",
+  "@type": "Product",
+  "name": "{{ product.title | escape }}",
+  "url": "{{ shop.url }}{{ product.url }}",
+  {% if product.featured_image %}
+    "image": [ "https:{{ product.featured_image.src | image_url: width: 1200 }}" ],
+  {% endif %}
+  "description": "{{ product.description | strip_html | escape }}",
+  {% if product.vendor %}
+    "brand": { "@type": "Brand", "name": "{{ product.vendor | escape }}" },
+  {% endif %}
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "{{ cart.currency.iso_code }}",
+    "price": "{{ product.price | money_without_currency | remove: ',' }}",
+    "itemCondition": "http://schema.org/NewCondition",
+    "availability": "http://schema.org/{% if product.available %}InStock{% else %}OutOfStock{% endif %}",
+    "url": "{{ shop.url }}{{ product.url }}"
+  }
+}
+</script>
+
+{% schema %}
+{
+  "name": "Modern Dark Product",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Color Settings"
+    },
+    {
+      "type": "color",
+      "id": "gradient_top",
+      "label": "Gradient Top Color",
+      "default": "#2b2725"
+    },
+    {
+      "type": "color",
+      "id": "gradient_bottom",
+      "label": "Gradient Bottom Color",
+      "default": "#101010"
+    },
+    {
+      "type": "header",
+      "content": "Sticky Bar Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_show_price",
+      "label": "Show Price in Sticky Bar",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_show_qty",
+      "label": "Show Quantity Selector",
+      "info": "Automatically hidden on mobile screens",
+      "default": true
+    }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    { "type": "title", "name": "Product Title", "limit": 1 },
+    { "type": "price", "name": "Product Price", "limit": 1 },
+    { "type": "variant_picker", "name": "Variant Picker", "limit": 1 },
+    {
+      "type": "text",
+      "name": "Text Block",
+      "settings": [
+        { "type": "richtext", "id": "text_content", "label": "Text Content", "default": "<p>Share information about your product.</p>" }
+      ]
+    },
+    {
+      "type": "read_more",
+      "name": "Read More Link",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Link Text", "default": "Read more." }
+      ]
+    },
+    {
+      "type": "spec_row",
+      "name": "Specification Row",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Weight" },
+        { "type": "text", "id": "value", "label": "Value", "default": "180g" }
+      ]
+    },
+    {
+      "type": "icon_row",
+      "name": "Row of 3 Icons",
+      "settings": [
+        { "type": "header", "content": "Icon #1" },
+        { "type": "image_picker", "id": "icon_1", "label": "Image" },
+        { "type": "text", "id": "text_1", "label": "Text", "default": "Natural" },
+        { "type": "header", "content": "Icon #2" },
+        { "type": "image_picker", "id": "icon_2", "label": "Image" },
+        { "type": "text", "id": "text_2", "label": "Text", "default": "Eco-Friendly" },
+        { "type": "header", "content": "Icon #3" },
+        { "type": "image_picker", "id": "icon_3", "label": "Image" },
+        { "type": "text", "id": "text_3", "label": "Text", "default": "Handmade" }
+      ]
+    },
+    { "type": "buy_buttons", "name": "Buy Buttons & Qty", "limit": 1 },
+    {
+      "type": "spacer",
+      "name": "Spacer",
+      "settings": [
+        { "type": "range", "id": "height", "min": 10, "max": 100, "step": 5, "unit": "px", "label": "Height", "default": 20 }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Modern Dark Product",
+      "blocks": [
+        { "type": "title" },
+        { "type": "price" },
+        { "type": "variant_picker" },
+        { "type": "text" },
+        { "type": "read_more" },
+        { "type": "spec_row", "settings": { "label": "Scent", "value": "Lavender" } },
+        { "type": "spec_row", "settings": { "label": "Weight", "value": "200g" } },
+        { "type": "icon_row" },
+        { "type": "buy_buttons" }
+      ]
+    }
+  ]
+}
+{% endschema %}

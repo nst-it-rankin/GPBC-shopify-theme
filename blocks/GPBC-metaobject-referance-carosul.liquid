@@ -1,0 +1,341 @@
+{% comment %}
+  ==============================================================================
+  Metaobject Carousel Section using Swiper.js
+  - Based on your provided example.
+  - Fixes all Liquid parsing errors.
+  - Merges luxury styling with the requested layout (e.g., circular images).
+  ==============================================================================
+{% endcomment %}
+
+{%- liquid
+  assign s = section.settings
+  assign metafield_key = s.metafield_key
+  assign referenced_objects = product.metafields.custom[metafield_key].value
+  assign object_count = referenced_objects | size
+-%}
+
+{% if object_count > 0 %}
+
+  {% comment %}
+    Swiper.js assets. Ensure these files are in your theme's /assets folder.
+  {% endcomment %}  
+  <link rel="stylesheet" href="{{ 'swiper.css' | asset_url }}">
+  <script src="{{ 'swiper.min.js' | asset_url }}" defer="defer"></script>
+
+  {%- style -%}
+    /* We use a unique class to scope all styles and prevent conflicts */
+    .mo-carousel-section-{{ section.id }} {
+      padding: 60px 0;
+      --card-bg: {{ s.card_background }};
+      --card-text-color: {{ s.text_color }};
+      --card-title-color: {{ s.title_color }};
+      --card-radius: {{ s.card_border_radius }}px;
+    }
+
+    .mo-carousel-section-{{ section.id }} .mo-carousel-heading {
+      text-align: center;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.2rem;
+      margin-bottom: 40px;
+      font-weight: 500;
+      color: #121212;
+    }
+
+    /* Swiper Container Styles */
+    .mo-carousel-section-{{ section.id }} .swiper-container {
+      width: 100%;
+      padding: 20px 0;
+      overflow: hidden; /* Swiper handles overflow */
+    }
+
+    .mo-carousel-section-{{ section.id }} .swiper-slide {
+      text-align: center;
+      height: auto; /* Allow slide to grow with content */
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    /* Card Styles (inspired by your example) */
+    .mo-carousel-section-{{ section.id }} .mo-card {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--card-bg);
+      height: 100%;
+      width: 100%;
+      border-radius: var(--card-radius);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      text-decoration: none;
+    }
+
+    .mo-carousel-section-{{ section.id }} .mo-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    /* Circular Image */
+    .mo-carousel-section-{{ section.id }} .mo-card__image-wrapper {
+      width: 70%;
+      margin: 20px auto 0 auto;
+      position: relative;
+      padding-bottom: 70%; /* 1:1 Aspect Ratio */
+      overflow: hidden;
+      border-radius: 50%;
+      border: 3px solid rgba(0,0,0,0.05);
+    }
+
+    .mo-carousel-section-{{ section.id }} .mo-card__image {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      top: 0;
+      left: 0;
+    }
+
+    /* Card Content */
+    .mo-carousel-section-{{ section.id }} .mo-card__content {
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      text-align: center;
+    }
+
+    .mo-carousel-section-{{ section.id }} .mo-card__title {
+      font-size: {{ s.title_size }}px;
+      color: var(--card-title-color);
+      font-weight: 600;
+      margin: 0 0 8px;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .mo-carousel-section-{{ section.id }} .mo-card__description {
+      font-size: {{ s.text_size }}px;
+      color: var(--card-text-color);
+      margin: 0;
+      line-height: 1.6;
+      opacity: 0.8;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Swiper Navigation */
+    .mo-carousel-section-{{ section.id }} .swiper-button-next,
+    .mo-carousel-section-{{ section.id }} .swiper-button-prev {
+      color: #121212;
+      background-color: rgba(255, 255, 255, 0.8);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .mo-carousel-section-{{ section.id }} .swiper-button-next:after,
+    .mo-carousel-section-{{ section.id }} .swiper-button-prev:after {
+      font-size: 18px;
+    }
+  {%- endstyle -%}
+
+  <div class="mo-carousel-section-{{ section.id }} page-width">
+    {% if s.heading != blank %}
+      <h2 class="mo-carousel-heading">{{ s.heading | escape }}</h2>
+    {% endif %}
+
+    <div class="swiper-container">
+      <div class="swiper-wrapper">
+        {% for reference in referenced_objects %}
+          <div class="swiper-slide">
+            <a href="{{ reference.url }}" class="mo-card">
+              <div class="mo-card__image-wrapper">
+                {%- assign image_field = s.image_field -%}
+                {%- assign image = reference[image_field].value -%}
+                <img
+                  src="{{ image | image_url: width: 400 }}"
+                  alt="{{ image.alt | default: reference.name.value }}"
+                  loading="lazy"
+                  width="400"
+                  height="400"
+                  class="mo-card__image">
+              </div>
+              <div class="mo-card__content">
+                {%- assign title_field = s.title_field -%}
+                {% if reference[title_field].value %}
+                  <h3 class="mo-card__title">{{ reference[title_field].value }}</h3>
+                {% endif %}
+
+                {%- assign description_field = s.description_field -%}
+                {% if reference[description_field].value %}
+                  <p class="mo-card__description">{{ reference[description_field].value | truncate: 100, "..." }}</p>
+                {% endif %}
+              </div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="swiper-pagination"></div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+    </div>
+  </div>
+
+  {% comment %}
+    This script is now in a regular <script> tag, NOT {% javascript %}.
+    This allows us to safely use Liquid variables from the theme editor.
+  {% endcomment %}
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const swiperContainer = document.querySelector('.mo-carousel-section-{{ section.id }} .swiper-container');
+
+      if (swiperContainer && typeof Swiper !== 'undefined') {
+        const swiper = new Swiper(swiperContainer, {
+          loop: {{ s.enable_loop }},
+          spaceBetween: 20,
+          grabCursor: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+          breakpoints: {
+            320: {
+              slidesPerView: 1.2,
+              spaceBetween: 15,
+            },
+            750: {
+              slidesPerView: 2.5,
+            },
+            990: {
+              slidesPerView: {{ s.columns_desktop }},
+            }
+          }
+        });
+      }
+    });
+  </script>
+
+{% endif %}
+
+{% schema %}
+{
+  "name": "Metaobject Carousel",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Related Ingredients"
+    },
+    {
+      "type": "header",
+      "content": "Data Source"
+    },
+    {
+      "type": "text",
+      "id": "metafield_key",
+      "label": "Metafield key",
+      "info": "Key of the product metafield (list of metaobjects). Example: 'main_ingredients'"
+    },
+    {
+      "type": "header",
+      "content": "Metaobject Fields"
+    },
+    {
+      "type": "text",
+      "id": "title_field",
+      "label": "Title field key",
+      "default": "name",
+      "info": "The key for the title field in your metaobject definition (e.g., 'name', 'title')."
+    },
+    {
+      "type": "text",
+      "id": "description_field",
+      "label": "Description field key",
+      "default": "bio",
+      "info": "The key for the description field (e.g., 'bio', 'summary')."
+    },
+    {
+      "type": "text",
+      "id": "image_field",
+      "label": "Image field key",
+      "default": "image",
+      "info": "The key for the image field."
+    },
+    {
+      "type": "header",
+      "content": "Layout & Styling"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "label": "Columns on desktop"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_loop",
+      "label": "Enable infinite loop",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Card border radius",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Title size",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#121212"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Text size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#333333"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Metaobject Carousel"
+    }
+  ]
+}
+{% endschema %} 

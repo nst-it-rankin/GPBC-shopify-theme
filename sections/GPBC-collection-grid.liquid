@@ -1,0 +1,299 @@
+{%- style -%}
+  /* --- MAIN WRAPPER --- */
+  .gpbc-section-wrapper {
+    padding: 60px 20px;
+    background-color: {{ section.settings.bg_color }};
+    /* SAFETY: Prevent any horizontal overflow from this section */
+    width: 100%;
+    overflow-x: hidden; 
+    box-sizing: border-box;
+  }
+
+  /* =========================================
+     DESKTOP LAYOUTS
+     ========================================= */
+
+  .gpbc-grid {
+    display: grid;
+    grid-template-columns: repeat({{ section.settings.desktop_columns }}, 1fr);
+    gap: 30px;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .gpbc-carousel-wrapper {
+    position: relative;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px; 
+    display: flex; /* Flex is good for Desktop buttons */
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .gpbc-carousel {
+    display: flex;
+    overflow-x: auto;
+    gap: 20px;
+    width: 100%;
+    padding-top: 25px; 
+    padding-bottom: 25px;
+    scroll-behavior: smooth;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .gpbc-carousel::-webkit-scrollbar { display: none; }
+  
+  .gpbc-carousel .gpbc-grid-item {
+    flex: 0 0 280px; 
+    min-width: 0;
+  }
+
+  /* Navigation Buttons */
+  .gpbc-nav-btn {
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.8);
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: absolute;
+    z-index: 20;
+    transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    top: 50%;
+    transform: translateY(-50%);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+
+  .gpbc-nav-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-50%) scale(1.08);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+  }
+
+  .gpbc-nav-btn.prev { left: 0px; }
+  .gpbc-nav-btn.next { right: 0px; }
+
+
+  /* =========================================
+     MOBILE LOGIC (The Anti-Overflow Fix)
+     ========================================= */
+  @media (max-width: 749px) {
+    .gpbc-nav-btn { display: none !important; }
+    
+    .gpbc-section-wrapper { 
+      padding: 40px 0; /* Full width background */
+    } 
+
+    /* FIX 1: Disable Flex on wrapper so Grid behaves */
+    .gpbc-carousel-wrapper {
+      display: block !important; 
+      padding: 0 !important;
+      width: 100% !important;
+    }
+
+    /* FIX 2: Strict Grid Containment */
+    .gpbc-grid:not(.gpbc-mobile-carousel) {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr) !important; 
+      gap: 12px !important; 
+      padding: 0 12px !important; 
+      width: 100% !important;
+      box-sizing: border-box !important;
+      margin: 0 !important;
+    }
+
+    /* ITEM SIZING (Tall Mode) */
+    .gpbc-grid:not(.gpbc-mobile-carousel) .gpbc-grid-item {
+      width: 100%;
+      min-height: auto !important; 
+      aspect-ratio: 9 / 14 !important; 
+    }
+    
+    .gpbc-grid:not(.gpbc-mobile-carousel) .gpbc-grid-item > * {
+      height: 100%;
+      width: 100%;
+    }
+
+    /* --- TEXT COLLISION FIX --- */
+    .gpbc-grid:not(.gpbc-mobile-carousel) .telepathic-card-header {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 6px !important;
+    }
+
+    .gpbc-grid:not(.gpbc-mobile-carousel) .telepathic-card-title {
+      font-size: 0.95rem !important;
+      line-height: 1.3 !important;
+    }
+    
+    .gpbc-grid:not(.gpbc-mobile-carousel) .telepathic-card-price {
+      font-size: 0.9rem !important;
+      opacity: 0.8;
+    }
+    
+    .gpbc-grid:not(.gpbc-mobile-carousel) .telepathic-card-overlay {
+      padding: 15px !important;
+    }
+
+    /* CAROUSEL MODE */
+    .gpbc-carousel, .gpbc-mobile-carousel {
+      display: flex; 
+      overflow-x: auto;
+      gap: 15px;
+      padding: 10px 20px 25px 20px;
+      grid-template-columns: none; 
+    }
+    .gpbc-carousel .gpbc-grid-item, .gpbc-mobile-carousel .gpbc-grid-item {
+      flex: 0 0 80%; min-width: 80%;
+      aspect-ratio: 3/4;
+    }
+    /* Re-enable flex if we are actually sliding on mobile */
+    .gpbc-mobile-carousel.gpbc-carousel-wrapper {
+        display: flex !important;
+    }
+  }
+{%- endstyle -%}
+
+<div class="gpbc-section-wrapper">
+  {% if section.settings.heading != blank %}
+    <h2 style="text-align: center; margin-bottom: 40px; color: #ffffff; font-family: var(--font-heading-family);">
+      {{ section.settings.heading }}
+    </h2>
+  {% endif %}
+
+  {%- assign is_carousel = false -%}
+  {%- if section.settings.layout_mode == 'carousel' -%}
+    {%- assign is_carousel = true -%}
+  {%- endif -%}
+
+  {%- assign layout_class = "gpbc-grid" -%}
+  {%- if is_carousel -%}
+    {%- assign layout_class = "gpbc-carousel" -%}
+  {%- else -%}
+    {%- if section.settings.enable_mobile_slider -%}
+      {%- assign layout_class = layout_class | append: " gpbc-mobile-carousel" -%}
+    {%- endif -%}
+  {%- endif -%}
+
+  <div class="gpbc-carousel-wrapper">
+    {%- if is_carousel -%}
+      <button class="gpbc-nav-btn prev" aria-label="Previous" onclick="scrollGbpcSection(this, -1)">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    {%- endif -%}
+
+    <div class="{{ layout_class }}">
+      {%- assign collection = section.settings.collection -%}
+      {%- if collection != blank -%}
+        {%- for product in collection.products limit: section.settings.products_to_show -%}
+          <div class="gpbc-grid-item">
+            {% render 'GPBC-product-card', product: product %}
+          </div>
+        {%- endfor -%}
+      {%- else -%}
+        {% for i in (1..4) %}
+          <div class="gpbc-grid-item">
+             <div style="background: #222; width:100%; height: 100%; border-radius: 20px; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.5);">Placeholder</div>
+          </div>
+        {% endfor %}
+      {%- endif -%}
+    </div>
+
+    {%- if is_carousel -%}
+      <button class="gpbc-nav-btn next" aria-label="Next" onclick="scrollGbpcSection(this, 1)">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    {%- endif -%}
+  </div>
+</div>
+
+<script>
+  function scrollGbpcSection(btn, direction) {
+    const wrapper = btn.closest('.gpbc-carousel-wrapper');
+    const track = wrapper.querySelector('.gpbc-carousel, .gpbc-mobile-carousel, .gpbc-grid');
+    if(track) {
+      const cardWidth = track.querySelector('.gpbc-grid-item').clientWidth + 20; 
+      track.scrollBy({ left: cardWidth * direction, behavior: 'smooth' });
+    }
+  }
+</script>
+
+{% schema %}
+{
+  "name": "GPBC Test Grid",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Gentle Rituals"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "select",
+      "id": "layout_mode",
+      "label": "Desktop Layout Mode",
+      "options": [
+        { "value": "grid", "label": "Grid" },
+        { "value": "carousel", "label": "Carousel / Slider" }
+      ],
+      "default": "carousel"
+    },
+    {
+      "type": "range",
+      "id": "desktop_columns",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 3,
+      "label": "Desktop Cards per Row"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 4,
+      "max": 24,
+      "step": 4,
+      "default": 8,
+      "label": "Total Products to Show"
+    },
+    {
+      "type": "header",
+      "content": "Mobile Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_mobile_slider",
+      "label": "Enable Carousel on Mobile",
+      "default": false,
+      "info": "Uncheck this to use the 2-Column Grid on mobile."
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section Background Color",
+      "default": "#101010"
+    }
+  ],
+  "presets": [
+    {
+      "name": "GPBC Test Grid"
+    }
+  ]
+}
+{% endschema %}

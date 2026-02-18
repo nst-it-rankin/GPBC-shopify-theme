@@ -1,0 +1,116 @@
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-section-{{ ai_gen_id }} {
+    padding: 80px 0;
+    background: transparent;
+    width: 100%;
+    max-width: 100vw;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  .ai-header-{{ ai_gen_id }} {
+    padding: 0 40px;
+    margin-bottom: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+  }
+  .ai-scroller-{{ ai_gen_id }} {
+    display: flex;
+    gap: 30px;
+    overflow-x: auto;
+    padding: 0 40px 60px 40px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ai-scroller-{{ ai_gen_id }}::-webkit-scrollbar { display: none; }
+  .ai-card-{{ ai_gen_id }} {
+    position: relative;
+    flex: 0 0 300px;
+    height: 520px;
+    border-radius: 30px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #000;
+    transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+  @media screen and (min-width: 750px) { .ai-card-{{ ai_gen_id }} { flex: 0 0 420px; } }
+  .ai-img-wrapper-{{ ai_gen_id }} { position: absolute; inset: 0; z-index: 1; }
+  .ai-img-wrapper-{{ ai_gen_id }} img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1), filter 1.2s ease; }
+  .ai-card-{{ ai_gen_id }}::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 20%, rgba(0,0,0,0.9) 100%); z-index: 2; }
+  .ai-content-{{ ai_gen_id }} { position: absolute; bottom: 0; left: 0; width: 100%; padding: 40px; z-index: 3; color: #fff; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100%; }
+  .ai-desc-{{ ai_gen_id }}, .ai-read-more-{{ ai_gen_id }} { opacity: 0; transform: translateY(20px); transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1); pointer-events: none; }
+  .ai-desc-{{ ai_gen_id }} { font-size: 16px; line-height: 1.7; margin-bottom: 15px; }
+  .ai-name-{{ ai_gen_id }} { margin: 0; color: #fff !important; transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1); }
+  .ai-read-more-{{ ai_gen_id }} { display: inline-block; margin-top: 20px; color: #fff; text-transform: uppercase; font-size: 11px; letter-spacing: 3px; text-decoration: underline; }
+  .ai-card-{{ ai_gen_id }}:hover .ai-desc-{{ ai_gen_id }}, .ai-card-{{ ai_gen_id }}.is-active .ai-desc-{{ ai_gen_id }},
+  .ai-card-{{ ai_gen_id }}:hover .ai-read-more-{{ ai_gen_id }}, .ai-card-{{ ai_gen_id }}.is-active .ai-read-more-{{ ai_gen_id }} { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .ai-card-{{ ai_gen_id }}:hover .ai-img-wrapper-{{ ai_gen_id }} img, .ai-card-{{ ai_gen_id }}.is-active .ai-img-wrapper-{{ ai_gen_id }} img { transform: scale(1.1); filter: brightness(0.5) blur(3px); }
+{% endstyle %}
+
+<div class="ai-section-{{ ai_gen_id }}">
+  <div class="ai-header-{{ ai_gen_id }}">
+  <div class="ai-scroller-{{ ai_gen_id }}">
+    {% liquid
+      # We now pull from the block setting instead of the product metafield
+      assign ingredients = block.settings.selected_ingredients
+    %}
+
+    {% for ingredient in ingredients %}
+      <div class="ai-card-{{ ai_gen_id }}" onclick="toggleLuxuryItem(this)">
+        <div class="ai-img-wrapper-{{ ai_gen_id }}">
+          {% if ingredient[block.settings.image_field_key] %}
+            <img src="{{ ingredient[block.settings.image_field_key] | image_url: width: 1200 }}" alt="{{ ingredient[block.settings.name_field_key] }}" loading="lazy">
+          {% else %}
+            {{ 'image' | placeholder_svg_tag }}
+          {% endif %}
+        </div>
+
+        <div class="ai-content-{{ ai_gen_id }}">
+          <div class="ai-desc-{{ ai_gen_id }}">
+            {{ ingredient[block.settings.description_field_key] }}
+          </div>
+          
+          <h3 class="ai-name-{{ ai_gen_id }}">{{ ingredient[block.settings.name_field_key] }}</h3>
+          
+          {% if ingredient.system.url %}
+            <a href="{{ ingredient.system.url }}" class="ai-read-more-{{ ai_gen_id }}">Read More</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  function toggleLuxuryItem(element) {
+    if (window.matchMedia("(max-width: 749px)").matches) {
+      const scroller = element.closest('.ai-scroller-{{ ai_gen_id }}');
+      const wasActive = element.classList.contains('is-active');
+      scroller.querySelectorAll('.ai-card-{{ ai_gen_id }}').forEach(c => c.classList.remove('is-active'));
+      if (!wasActive) { element.classList.add('is-active'); }
+    }
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Ingredient Scroller",
+  "settings": [
+    {
+      "type": "metaobject_list",
+      "id": "selected_ingredients",
+      "label": "Select Ingredients",
+      "metaobject_type": "main_ingredients"
+    },
+    { "type": "header", "content": "Field Mapping" },
+    { "type": "text", "id": "image_field_key", "label": "Image Field Handle", "default": "stock_photo", "info": "The handle of the image field in your metaobject" },
+    { "type": "text", "id": "name_field_key", "label": "Name Field Handle", "default": "ingredient_name" },
+    { "type": "text", "id": "description_field_key", "label": "Description Field Handle", "default": "ingredient_description" }
+  ],
+  "presets": [{ "name": "Ingredient Scroller" }]
+}
+{% endschema %}

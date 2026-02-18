@@ -1,0 +1,482 @@
+{% doc %}
+  @prompt
+    can i get somethign like the collection links where on one side they have the collection links but then on the other side is the picture of that collection when you hover over the link but they have a box around the whole container with corner radius , can you use the heading font and dont let it buttons just let it be the text and when when its active make it white and when not active make it grey. and for mobile the image can be under.  
+    , schema for width of the section
+    , im not seeing the image on mobile
+    
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-collection-showcase-{{ ai_gen_id }} {
+    background-color: {{ block.settings.background_color }};
+    border-radius: {{ block.settings.border_radius }}px;
+    padding: {{ block.settings.padding }}px;
+    display: flex;
+    gap: {{ block.settings.gap }}px;
+    min-height: {{ block.settings.min_height }}px;
+    border: {{ block.settings.border_width }}px solid {{ block.settings.border_color }};
+    width: {{ block.settings.section_width }}VW;
+    max-width: {{ block.settings.max_width }}px;
+    margin: 5VW auto;
+  }
+
+  .ai-collection-showcase__links-{{ ai_gen_id }} {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ai-collection-showcase__image-container-{{ ai_gen_id }} {
+    flex: 1;
+    position: relative;
+    border-radius: {{ block.settings.image_border_radius }}px;
+    overflow: hidden;
+    background-color: #f4f4f4;
+  }
+
+  .ai-collection-showcase__image-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-collection-showcase__image-{{ ai_gen_id }}.active {
+    opacity: 1;
+  }
+
+  .ai-collection-showcase__placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f4f4f4;
+  }
+
+  .ai-collection-showcase__placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+  }
+
+  .ai-collection-showcase__link-{{ ai_gen_id }} {
+    display: block;
+    padding: {{ block.settings.link_padding }}px;
+    color: {{ block.settings.inactive_color }};
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: {{ block.settings.link_font_size }}px;
+    font-family: var(--font-heading-family);
+    font-weight: var(--font-heading-weight);
+    font-style: var(--font-heading-style);
+    cursor: pointer;
+  }
+
+  .ai-collection-showcase__link-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.hover_color }};
+    transform: translateX({{ block.settings.hover_translate }}px);
+  }
+
+  .ai-collection-showcase__link-{{ ai_gen_id }}.active {
+    color: {{ block.settings.active_color }};
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-collection-showcase-{{ ai_gen_id }} {
+      flex-direction: column;
+      min-height: auto;
+      width: {{ block.settings.mobile_width }}%;
+    }
+
+    .ai-collection-showcase__links-{{ ai_gen_id }} {
+      order: 1;
+    }
+
+    .ai-collection-showcase__image-container-{{ ai_gen_id }} {
+      order: 0;
+      height: {{ block.settings.mobile_image_height }}px;
+      min-height: {{ block.settings.mobile_image_height }}px;
+      flex: none;
+    }
+
+    .ai-collection-showcase__link-{{ ai_gen_id }}:hover {
+      transform: none;
+    }
+  }
+{% endstyle %}
+
+<collection-showcase-{{ ai_gen_id }}
+  class="ai-collection-showcase-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-collection-showcase__links-{{ ai_gen_id }}">
+    {% for i in (1..5) %}
+      {% liquid
+        assign collection_key = 'collection_' | append: i
+        assign collection = block.settings[collection_key]
+      %}
+      
+      {% if collection != blank %}
+        <a
+          href="{{ collection.url }}"
+          class="ai-collection-showcase__link-{{ ai_gen_id }}"
+          data-collection-index="{{ forloop.index0 }}"
+          data-collection-id="{{ collection.id }}"
+        >
+          {{ collection.title }}
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="ai-collection-showcase__image-container-{{ ai_gen_id }}">
+    {% assign has_images = false %}
+    {% for i in (1..5) %}
+      {% liquid
+        assign collection_key = 'collection_' | append: i
+        assign collection = block.settings[collection_key]
+      %}
+      
+      {% if collection != blank %}
+        {% if collection.featured_image %}
+          {% assign has_images = true %}
+          <img
+            src="{{ collection.featured_image | image_url: width: 600 }}"
+            alt="{{ collection.featured_image.alt | escape }}"
+            class="ai-collection-showcase__image-{{ ai_gen_id }} {% if forloop.first %}active{% endif %}"
+            data-collection-index="{{ forloop.index0 }}"
+            loading="lazy"
+            width="600"
+            height="400"
+          >
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+
+    {% unless has_images %}
+      <div class="ai-collection-showcase__placeholder-{{ ai_gen_id }}">
+        {{ 'collection-1' | placeholder_svg_tag }}
+      </div>
+    {% endunless %}
+  </div>
+</collection-showcase-{{ ai_gen_id }}>
+
+<script>
+  (function () {
+    class CollectionShowcase{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.lastTapped = null;
+      }
+
+      connectedCallback() {
+        this.links = this.querySelectorAll('.ai-collection-showcase__link-{{ ai_gen_id }}');
+        this.images = this.querySelectorAll('.ai-collection-showcase__image-{{ ai_gen_id }}');
+        this.setupEventListeners();
+        this.setInitialActiveState();
+
+        // Debounced resize listener
+        window.addEventListener('resize', () => {
+          clearTimeout(this.resizeTimeout);
+          this.resizeTimeout = setTimeout(() => {
+            this.setupEventListeners();
+          }, 250);
+        });
+      }
+
+      setupEventListeners() {
+        const isMobile = window.innerWidth <= 768;
+        const eventType = isMobile ? 'click' : 'mouseenter';
+
+        // Remove old event listeners by cloning
+        this.links.forEach((link) => {
+          const newLink = link.cloneNode(true);
+          link.parentNode.replaceChild(newLink, link);
+        });
+
+        // Re-select fresh clones
+        this.links = this.querySelectorAll('.ai-collection-showcase__link-{{ ai_gen_id }}');
+
+        this.links.forEach((link) => {
+          link.addEventListener(eventType, (e) => {
+            if (isMobile && eventType === 'click') {
+              if (this.lastTapped === link) {
+                // Second tap = follow link
+                return;
+              } else {
+                e.preventDefault(); // First tap = show image
+                this.lastTapped = link;
+                this.handleLinkInteraction(link);
+              }
+            } else {
+              this.handleLinkInteraction(link);
+            }
+          });
+
+          if (isMobile) {
+            link.addEventListener('touchstart', () => {
+              this.handleLinkInteraction(link);
+            });
+          }
+        });
+      }
+
+      setInitialActiveState() {
+        if (this.links.length > 0) {
+          this.links[0].classList.add('active');
+        }
+      }
+
+      handleLinkInteraction(targetLink) {
+        const collectionIndex = targetLink.dataset.collectionIndex;
+
+        this.links.forEach((link) => {
+          link.classList.remove('active');
+        });
+
+        this.images.forEach((image) => {
+          image.classList.remove('active');
+        });
+
+        targetLink.classList.add('active');
+
+        const targetImage = this.querySelector(`[data-collection-index="${collectionIndex}"].ai-collection-showcase__image-{{ ai_gen_id }}`);
+        if (targetImage) {
+          targetImage.classList.add('active');
+        }
+      }
+    }
+
+    customElements.define('collection-showcase-{{ ai_gen_id }}', CollectionShowcase{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Collection Showcase",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Collections"
+    },
+    {
+      "type": "collection",
+      "id": "collection_1",
+      "label": "Collection 1"
+    },
+    {
+      "type": "collection",
+      "id": "collection_2",
+      "label": "Collection 2"
+    },
+    {
+      "type": "collection",
+      "id": "collection_3",
+      "label": "Collection 3"
+    },
+    {
+      "type": "collection",
+      "id": "collection_4",
+      "label": "Collection 4"
+    },
+    {
+      "type": "collection",
+      "id": "collection_5",
+      "label": "Collection 5"
+    },
+    {
+      "type": "header",
+      "content": "Section Width"
+    },
+    {
+      "type": "range",
+      "id": "section_width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Section width",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 600,
+      "max": 1400,
+      "step": 50,
+      "unit": "px",
+      "label": "Maximum width",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "mobile_width",
+      "min": 80,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Mobile width",
+      "default": 95
+    },
+    {
+      "type": "header",
+      "content": "Container Style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Corner radius",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap between sections",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "min": 200,
+      "max": 600,
+      "step": 20,
+      "unit": "px",
+      "label": "Minimum height",
+      "default": 400
+    },
+    {
+      "type": "header",
+      "content": "Mobile Settings"
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_height",
+      "min": 150,
+      "max": 400,
+      "step": 25,
+      "unit": "px",
+      "label": "Mobile image height",
+      "default": 250
+    },
+    {
+      "type": "header",
+      "content": "Text Style"
+    },
+    {
+      "type": "color",
+      "id": "inactive_color",
+      "label": "Inactive text color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "active_color",
+      "label": "Active text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "hover_color",
+      "label": "Hover text color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "link_font_size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "link_padding",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Text padding",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "hover_translate",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Hover slide distance",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Image Style"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Image border radius",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection Showcase"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,387 @@
+{% assign section_id = section.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ibt-section-{{ section_id }} {
+    background-color: #101010;
+    padding: 80px 0;
+    color: #ffffff;
+  }
+
+  .ibt-group-{{ section_id }} {
+    position: relative;
+    margin-bottom: 70px;
+  }
+
+  .ibt-header-{{ section_id }} {
+    max-width: 1200px;
+    margin: 0 auto 24px auto;
+    padding: 0 24px;
+  }
+
+  .ibt-title-{{ section_id }} {
+    margin: 0 0 10px 0;
+    font-size: 2.2rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .ibt-blurb-{{ section_id }} {
+    margin: 0;
+    color: #d8d8d8;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .ibt-scroller-{{ section_id }} {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    padding: 0 24px 30px 24px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ibt-scroller-{{ section_id }}::-webkit-scrollbar { display: none; }
+
+  .ibt-card-{{ section_id }} {
+    position: relative;
+    flex: 0 0 260px;
+    height: 380px;
+    border-radius: 26px;
+    overflow: hidden;
+    background: #0a0a0a;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    text-decoration: none;
+    color: #ffffff;
+    transition: transform 0.6s ease, box-shadow 0.6s ease;
+  }
+
+  .ibt-card-{{ section_id }}:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+  }
+
+  .ibt-card-{{ section_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ibt-card-overlay-{{ section_id }} {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 10%, rgba(0, 0, 0, 0) 60%);
+  }
+
+  .ibt-card-content-{{ section_id }} {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 20px 20px 22px 20px;
+    z-index: 2;
+  }
+
+  .ibt-card-name-{{ section_id }} {
+    margin: 0 0 8px 0;
+    font-size: 1.2rem;
+  }
+
+  .ibt-card-desc-{{ section_id }} {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #d0d0d0;
+  }
+
+  .ibt-nav-{{ section_id }} {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.6);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+
+  .ibt-nav-{{ section_id }}:hover {
+    transform: translateY(-50%) scale(1.08);
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .ibt-nav-prev-{{ section_id }} { left: 10px; }
+  .ibt-nav-next-{{ section_id }} { right: 10px; }
+
+  .ibt-nav-{{ section_id }}.is-hidden { opacity: 0; pointer-events: none; }
+
+  @media (min-width: 750px) {
+    .ibt-card-{{ section_id }} { flex: 0 0 360px; height: 520px; }
+    .ibt-scroller-{{ section_id }} { padding-left: 40px; padding-right: 40px; }
+    .ibt-header-{{ section_id }} { padding: 0 40px; }
+  }
+
+  @media (max-width: 749px) {
+    .ibt-nav-{{ section_id }} { display: none; }
+    .ibt-title-{{ section_id }} { font-size: 1.7rem; }
+  }
+{% endstyle %}
+
+<div class="ibt-section-{{ section_id }}" id="IngredientsByType-{{ section_id }}">
+  {%- liquid
+    assign ingredients = shop.metaobjects.main_ingredients.values
+    assign type_field = section.settings.type_field_key
+    assign matched_handles = '||'
+  -%}
+
+  {% if section.blocks.size > 0 %}
+    {% for block in section.blocks %}
+      {%- liquid
+        assign type_value = block.settings.type_value | strip
+        assign type_value_down = type_value | downcase
+        assign group_id = block.id | replace: '_', '' | downcase
+        assign has_items = false
+        capture cards
+          for ingredient in ingredients
+            assign raw_type = ingredient[type_field]
+            assign raw_type_value = raw_type.value | default: raw_type
+            assign normalized_type = raw_type_value | strip
+            assign normalized_type_down = normalized_type | downcase
+            if normalized_type != blank and normalized_type_down == type_value_down
+              assign has_items = true
+              assign matched_handles = matched_handles | append: ingredient.system.handle | append: '||'
+              render 'ingredient-type-card', ingredient: ingredient, section: section, section_id: section_id
+            endif
+          endfor
+        endcapture
+      -%}
+
+      {% if has_items %}
+        <div class="ibt-group-{{ section_id }}" data-group-id="{{ group_id }}">
+          <div class="ibt-header-{{ section_id }}">
+            <h2 class="ibt-title-{{ section_id }}">{{ block.settings.title | default: type_value }}</h2>
+            {% if block.settings.blurb != blank %}
+              <div class="ibt-blurb-{{ section_id }}">{{ block.settings.blurb }}</div>
+            {% endif %}
+          </div>
+
+          <button class="ibt-nav-{{ section_id }} ibt-nav-prev-{{ section_id }}" type="button" data-target="{{ group_id }}" aria-label="Scroll left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="ibt-nav-{{ section_id }} ibt-nav-next-{{ section_id }}" type="button" data-target="{{ group_id }}" aria-label="Scroll right">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+
+          <div class="ibt-scroller-{{ section_id }}" id="ibt-scroller-{{ group_id }}">
+            {{ cards }}
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+
+    {%- liquid
+      assign other_label = section.settings.untype_label
+      assign other_has_items = false
+      capture other_cards
+        for ingredient in ingredients
+          assign raw_type = ingredient[type_field]
+          assign raw_type_value = raw_type.value | default: raw_type
+          assign normalized_type = raw_type_value | strip
+          assign token = '||' | append: ingredient.system.handle | append: '||'
+          assign is_matched = false
+          if matched_handles contains token
+            assign is_matched = true
+          endif
+          if normalized_type == blank or is_matched == false
+            assign other_has_items = true
+            render 'ingredient-type-card', ingredient: ingredient, section: section, section_id: section_id
+          endif
+        endfor
+      endcapture
+    -%}
+
+    {% if other_has_items %}
+      <div class="ibt-group-{{ section_id }}" data-group-id="{{ section_id }}-other">
+        <div class="ibt-header-{{ section_id }}">
+          <h2 class="ibt-title-{{ section_id }}">{{ other_label }}</h2>
+          {% if section.settings.untype_blurb != blank %}
+            <div class="ibt-blurb-{{ section_id }}">{{ section.settings.untype_blurb }}</div>
+          {% endif %}
+        </div>
+
+        <button class="ibt-nav-{{ section_id }} ibt-nav-prev-{{ section_id }}" type="button" data-target="{{ section_id }}-other" aria-label="Scroll left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="ibt-nav-{{ section_id }} ibt-nav-next-{{ section_id }}" type="button" data-target="{{ section_id }}-other" aria-label="Scroll right">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
+        <div class="ibt-scroller-{{ section_id }}" id="ibt-scroller-{{ section_id }}-other">
+          {{ other_cards }}
+        </div>
+      </div>
+    {% endif %}
+  {% else %}
+    {%- liquid
+      assign type_values = ''
+      for ingredient in ingredients
+        assign raw_type = ingredient[type_field]
+        assign raw_type_value = raw_type.value | default: raw_type
+        assign normalized_type = raw_type_value | strip
+        if normalized_type != blank
+          assign type_values = type_values | append: normalized_type | append: '||'
+        endif
+      endfor
+      assign type_list = type_values | split: '||' | uniq
+    -%}
+
+    {% for type_item in type_list %}
+      {%- liquid
+        assign type_key = type_item | strip
+        if type_key == blank
+          continue
+        endif
+        assign group_id = section.id | append: '-' | append: forloop.index
+        capture cards
+          for ingredient in ingredients
+            assign raw_type = ingredient[type_field]
+            assign raw_type_value = raw_type.value | default: raw_type
+            assign normalized_type = raw_type_value | strip
+            if normalized_type != blank and normalized_type == type_key
+              render 'ingredient-type-card', ingredient: ingredient, section: section, section_id: section_id
+            endif
+          endfor
+        endcapture
+      -%}
+
+      <div class="ibt-group-{{ section_id }}" data-group-id="{{ group_id }}">
+        <div class="ibt-header-{{ section_id }}">
+          <h2 class="ibt-title-{{ section_id }}">{{ type_key }}</h2>
+        </div>
+
+        <button class="ibt-nav-{{ section_id }} ibt-nav-prev-{{ section_id }}" type="button" data-target="{{ group_id }}" aria-label="Scroll left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="ibt-nav-{{ section_id }} ibt-nav-next-{{ section_id }}" type="button" data-target="{{ group_id }}" aria-label="Scroll right">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
+        <div class="ibt-scroller-{{ section_id }}" id="ibt-scroller-{{ group_id }}">
+          {{ cards }}
+        </div>
+      </div>
+    {% endfor %}
+
+    {%- liquid
+      assign other_has_items = false
+      capture other_cards
+        for ingredient in ingredients
+          assign raw_type = ingredient[type_field]
+          assign raw_type_value = raw_type.value | default: raw_type
+          assign normalized_type = raw_type_value | strip
+          if normalized_type == blank
+            assign other_has_items = true
+            render 'ingredient-type-card', ingredient: ingredient, section: section, section_id: section_id
+          endif
+        endfor
+      endcapture
+    -%}
+
+    {% if other_has_items %}
+      <div class="ibt-group-{{ section_id }}" data-group-id="{{ section_id }}-other">
+        <div class="ibt-header-{{ section_id }}">
+          <h2 class="ibt-title-{{ section_id }}">{{ section.settings.untype_label }}</h2>
+          {% if section.settings.untype_blurb != blank %}
+            <div class="ibt-blurb-{{ section_id }}">{{ section.settings.untype_blurb }}</div>
+          {% endif %}
+        </div>
+
+        <button class="ibt-nav-{{ section_id }} ibt-nav-prev-{{ section_id }}" type="button" data-target="{{ section_id }}-other" aria-label="Scroll left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="ibt-nav-{{ section_id }} ibt-nav-next-{{ section_id }}" type="button" data-target="{{ section_id }}-other" aria-label="Scroll right">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
+        <div class="ibt-scroller-{{ section_id }}" id="ibt-scroller-{{ section_id }}-other">
+          {{ other_cards }}
+        </div>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+
+<script>
+  (function() {
+    const root = document.getElementById('IngredientsByType-{{ section_id }}');
+    if (!root) return;
+
+    function updateArrowState(scroller, prevBtn, nextBtn) {
+      if (!scroller || !prevBtn || !nextBtn) return;
+      if (scroller.scrollWidth <= scroller.clientWidth + 2) {
+        prevBtn.classList.add('is-hidden');
+        nextBtn.classList.add('is-hidden');
+        return;
+      }
+      const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+      prevBtn.classList.toggle('is-hidden', scroller.scrollLeft <= 4);
+      nextBtn.classList.toggle('is-hidden', scroller.scrollLeft >= maxScroll - 4);
+    }
+
+    root.querySelectorAll('.ibt-group-{{ section_id }}').forEach((group) => {
+      const groupId = group.getAttribute('data-group-id');
+      const scroller = group.querySelector(`#ibt-scroller-${groupId}`);
+      const prevBtn = group.querySelector('.ibt-nav-prev-{{ section_id }}');
+      const nextBtn = group.querySelector('.ibt-nav-next-{{ section_id }}');
+
+      if (!scroller || !prevBtn || !nextBtn) return;
+
+      prevBtn.addEventListener('click', () => {
+        scroller.scrollBy({ left: -scroller.clientWidth * 0.85, behavior: 'smooth' });
+      });
+
+      nextBtn.addEventListener('click', () => {
+        scroller.scrollBy({ left: scroller.clientWidth * 0.85, behavior: 'smooth' });
+      });
+
+      scroller.addEventListener('scroll', () => updateArrowState(scroller, prevBtn, nextBtn));
+      window.addEventListener('resize', () => updateArrowState(scroller, prevBtn, nextBtn));
+      updateArrowState(scroller, prevBtn, nextBtn);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Ingredients By Type",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "type_field_key", "label": "Type Field Key", "default": "type" },
+    { "type": "text", "id": "image_field_key", "label": "Image Field Key", "default": "stock_photo" },
+    { "type": "text", "id": "name_field_key", "label": "Name Field Key", "default": "ingredient_name" },
+    { "type": "text", "id": "description_field_key", "label": "Description Field Key", "default": "blurb" },
+    { "type": "text", "id": "untype_label", "label": "Untyped Label", "default": "Other Ingredients" },
+    { "type": "richtext", "id": "untype_blurb", "label": "Untyped Blurb" }
+  ],
+  "blocks": [
+    {
+      "type": "type",
+      "name": "Ingredient Type",
+      "settings": [
+        { "type": "text", "id": "type_value", "label": "Type Value" },
+        { "type": "text", "id": "title", "label": "Display Title" },
+        { "type": "richtext", "id": "blurb", "label": "Blurb" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Ingredients By Type" }]
+}
+{% endschema %}

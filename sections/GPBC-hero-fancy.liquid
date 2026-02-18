@@ -1,0 +1,297 @@
+{% comment %}
+  Andrew's Log:
+  - Added a bouncy chevron.
+  - Clicking it engages the hyperdrive (smooth scroll) to the next section.
+  - The progressive blur remains intact.
+{% endcomment %}
+
+<style>
+  /* 1. THE STAGE */
+  .telepathic-video-section-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 700px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end; /* Align text to bottom */
+    justify-content: {{ section.settings.text_position }}; /* Left/Center/Right */
+  }
+
+  /* 2. THE MEDIA */
+  .telepathic-bg-media {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  .telepathic-bg-media video,
+  .telepathic-bg-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* 3. THE GHOST LAYER (Progressive Blur) */
+  .telepathic-blur-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    
+    /* The Blur */
+    backdrop-filter: blur({{ section.settings.blur_intensity }}px);
+    -webkit-backdrop-filter: blur({{ section.settings.blur_intensity }}px);
+    
+    /* The Mask: Fade out at the top */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
+    
+    /* Gradient Tint */
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, {{ section.settings.tint_color }} 100%);
+  }
+
+  /* 4. THE CONTENT LAYER */
+  .telepathic-content-layer {
+    position: relative;
+    z-index: 2;
+    padding: 5vw;
+    width: 100%;
+    max-width: 900px;
+    color: {{ section.settings.text_color }};
+    text-align: {{ section.settings.text_align }};
+    
+    /* Push up to make room for chevron */
+    padding-bottom: 10vh; 
+  }
+
+  .telepathic-content-layer h2 {
+
+    font-size: clamp(3rem, 6vw, 5rem);
+    line-height: 1.1;
+    margin-bottom: 20px;
+    font-weight: 400;
+    text-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+
+  .telepathic-content-layer p {
+
+    font-size: 1.25rem;
+    line-height: 1.6;
+    margin-bottom: 30px;
+    opacity: 0.9;
+    max-width: 600px;
+    margin-left: {% if section.settings.text_align == 'center' %}auto{% else %}0{% endif %};
+    margin-right: {% if section.settings.text_align == 'center' %}auto{% else %}0{% endif %};
+  }
+
+  /* 5. THE CHEVRON (Scroll Indicator) */
+  .telepathic-scroll-btn {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: {{ section.settings.text_color }};
+    opacity: 0.7;
+    transition: opacity 0.3s;
+    animation: telepathic-bounce 2s infinite;
+  }
+
+  .telepathic-scroll-btn:hover {
+    opacity: 1;
+  }
+
+  .telepathic-scroll-btn svg {
+    width: 30px;
+    height: 30px;
+    display: block;
+  }
+
+  @keyframes telepathic-bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+    40% { transform: translateX(-50%) translateY(-10px); }
+    60% { transform: translateX(-50%) translateY(-5px); }
+  }
+
+  /* Mobile Tweaks */
+  @media (max-width: 768px) {
+    .telepathic-video-section-{{ section.id }} {
+      justify-content: center;
+    }
+    .telepathic-content-layer {
+      text-align: center;
+      padding: 20px;
+      padding-bottom: 100px; /* Lift for chevron */
+    }
+    .telepathic-content-layer p {
+      margin-left: auto;
+      margin-right: auto;
+      font-size: 1rem;
+    }
+  }
+</style>
+
+<div class="telepathic-video-section-{{ section.id }}" id="telepathic-hero-{{ section.id }}">
+  
+  <div class="telepathic-bg-media">
+    {% if section.settings.video_url != blank %}
+      <video autoplay muted loop playsinline poster="{{ section.settings.image | img_url: '1600x' }}">
+        <source src="{{ section.settings.video_url }}" type="video/mp4">
+      </video>
+    {% elsif section.settings.image != blank %}
+      <img src="{{ section.settings.image | img_url: '2000x' }}" alt="Hero Background">
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+    {% endif %}
+  </div>
+
+  <div class="telepathic-blur-overlay"></div>
+
+  <div class="telepathic-content-layer">
+    <h2>{{ section.settings.heading }}</h2>
+    
+    {% if section.settings.subtext != blank %}
+      <div class="telepathic-desc">
+        {{ section.settings.subtext }}
+      </div>
+    {% endif %}
+
+    {% if section.settings.button_link != blank %}
+      <a href="{{ section.settings.button_link }}" class="telepathic-btn-minimal">
+        {{ section.settings.button_label }}
+      </a>
+    {% endif %}
+  </div>
+
+  <button class="telepathic-scroll-btn" onclick="scrollToNextSection(this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="6 9 12 15 18 9"></polyline>
+    </svg>
+  </button>
+
+</div>
+
+<script>
+  function scrollToNextSection(btn) {
+    // Find the current section container
+    const currentSection = btn.closest('.telepathic-video-section-{{ section.id }}').parentNode;
+    // Find the next sibling in the DOM
+    const nextSection = currentSection.nextElementSibling;
+
+    if (nextSection) {
+      nextSection.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      console.log("🐸 Debug: No next section found. The void is infinite.");
+    }
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Telepathic Video Blur",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "text",
+      "id": "video_url",
+      "label": "Video URL (MP4)",
+      "info": "Paste Shopify File Link here."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Fallback Image"
+    },
+    {
+      "type": "header",
+      "content": "Blur & Layout"
+    },
+    {
+      "type": "range",
+      "id": "blur_intensity",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Blur Intensity",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "tint_color",
+      "label": "Fade Gradient Color",
+      "default": "rgba(0,0,0,0.6)"
+    },
+    {
+      "type": "select",
+      "id": "text_position",
+      "label": "Content Horizontal Position",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Find what’s on<br>your mind."
+    },
+    {
+      "type": "richtext",
+      "id": "subtext",
+      "label": "Subtext",
+      "default": "<p>A seamless flow of sound and vision.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "Watch Film"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Telepathic Video Blur"
+    }
+  ]
+}
+{% endschema %}

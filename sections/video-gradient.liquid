@@ -1,0 +1,195 @@
+{%- style -%}
+  .section-wrapper-{{ section.id }} {
+    background-color: {{ section.settings.outer_bg_color }};
+    padding: 40px 20px;
+    width: 100%;
+  }
+
+  .custom-video-section-{{ section.id }} {
+    position: relative;
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end; /* Aligns text to bottom on mobile */
+    overflow: hidden;
+    border-radius: {{ section.settings.container_radius }}px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* The Video now fills the entire card */
+  .video-background-{{ section.id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    background-color: {{ section.settings.video_bg_color }};
+  }
+
+  .video-background-{{ section.id }} video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The Gradient Overlay sits on top of the video */
+  .gradient-overlay-{{ section.id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    /* Mobile: Gradient from bottom up */
+    background: linear-gradient(to top, 
+                {{ section.settings.gradient_color }} 0%, 
+                {{ section.settings.gradient_color | color_modify: 'alpha', 0.8 }} 20%,
+                rgba(0,0,0,0) 60%);
+  }
+
+  /* Text Content Layer */
+  .content-container-{{ section.id }} {
+    position: relative;
+    z-index: 2;
+    padding: 60px 30px;
+    color: {{ section.settings.text_color }};
+    display: flex;
+    flex-direction: column;
+  }
+
+  .content-container-{{ section.id }} p {
+    margin: 0 0 10px 0;
+    font-size: 1.1rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3); /* Adds readability over video */
+  }
+
+  .content-container-{{ section.id }} h3 {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: bold;
+    line-height: 1.1;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+
+  @media screen and (min-width: 750px) {
+    .custom-video-section-{{ section.id }} {
+      height: 75vh;
+      min-height: 600px;
+      flex-direction: row;
+      justify-content: flex-end; /* Text on the right */
+      align-items: flex-end;    /* Text at the bottom */
+    }
+
+    /* Desktop: Gradient Angle for the text pocket */
+    .gradient-overlay-{{ section.id }} {
+      background: linear-gradient({{ section.settings.gradient_angle }}deg, 
+                  rgba(0,0,0,0) 50%, 
+                  {{ section.settings.gradient_color | color_modify: 'alpha', 0.9 }} 75%,
+                  {{ section.settings.gradient_color }} 100%);
+    }
+
+    .content-container-{{ section.id }} {
+      width: 45%;
+      padding: 80px;
+      text-align: left;
+    }
+  }
+{%- endstyle -%}
+
+<div class="section-wrapper-{{ section.id }}">
+  <section class="custom-video-section-{{ section.id }}">
+    
+    <div class="video-background-{{ section.id }}">
+      {%- if section.settings.video_url != blank -%}
+        {{ section.settings.video_url | video_tag: autoplay: true, loop: true, muted: true, controls: false }}
+      {%- else -%}
+        <div style="height: 100%; width: 100%; background: #333;"></div>
+      {%- endif -%}
+    </div>
+
+    <div class="gradient-overlay-{{ section.id }}"></div>
+
+    <div class="content-container-{{ section.id }}">
+      <p>{{ section.settings.paragraph_text }}</p>
+      <h3>{{ section.settings.heading_text }}</h3>
+    </div>
+
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Video Gold Overlay",
+  "settings": [
+    {
+      "type": "video",
+      "id": "video_url",
+      "label": "Select Video"
+    },
+    {
+      "type": "color",
+      "id": "outer_bg_color",
+      "label": "Outer Page Background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "video_bg_color",
+      "label": "Video Fallback Color",
+      "default": "#000000"
+    },
+    {
+      "type": "text",
+      "id": "paragraph_text",
+      "label": "Paragraph (Top)",
+      "default": "DISCOVER THE LUXURY"
+    },
+    {
+      "type": "text",
+      "id": "heading_text",
+      "label": "Heading (Bottom)",
+      "default": "PREMIUM COLLECTION"
+    },
+    {
+      "type": "color",
+      "id": "gradient_color",
+      "label": "Text Pocket Color (Gold)",
+      "default": "#403101"
+    },
+    {
+      "type": "range",
+      "id": "gradient_angle",
+      "min": 0,
+      "max": 360,
+      "step": 5,
+      "unit": "deg",
+      "label": "Desktop Gradient Angle",
+      "default": 110
+    },
+    {
+      "type": "range",
+      "id": "container_radius",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Corner Roundness",
+      "default": 24
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Video Gold Overlay"
+    }
+  ]
+}
+{% endschema %}

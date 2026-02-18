@@ -1,0 +1,426 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+
+{%- liquid
+  assign heading_font_size = section.settings.heading_font_size
+  assign subheading_font_size = section.settings.subheading_font_size
+  assign corner_radius = section.settings.corner_radius
+  assign section_bg_color = section.settings.section_bg_color
+  assign stagger_offset = section.settings.stagger_offset
+  assign vertical_spacing = section.settings.vertical_spacing
+  assign column_gap = section.settings.column_gap
+-%}
+
+<div class="staggered-grid-wrapper" style="background-color: {{ section_bg_color }};">
+  <div class="staggered-grid-section page-width">
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign overlay_color = block.settings.overlay_color | default: '#000000'
+      assign overlay_opacity = block.settings.overlay_opacity | default: 0.5
+      assign gradient_direction = block.settings.gradient_direction | default: 'up'
+      
+
+      assign start_rgba = overlay_color | color_modify: 'alpha', overlay_opacity
+      assign end_rgba = overlay_color | color_modify: 'alpha', 0
+
+      if gradient_direction == 'solid'
+        assign background_style = "background-color: " | append: start_rgba | append: ";"
+      elsif gradient_direction == 'up'
+        assign background_style = "background: linear-gradient(to top, " | append: start_rgba | append: " 0%, " | append: end_rgba | append: " 100%);"
+      elsif gradient_direction == 'down'
+        assign background_style = "background: linear-gradient(to bottom, " | append: start_rgba | append: " 0%, " | append: end_rgba | append: " 100%);"
+      endif
+    -%}
+    <div class="staggered-block" {{ block.shopify_attributes }}>
+      <a href="{{ block.settings.button_link | default: '#' }}" class="staggered-block__link-wrapper">
+        <div class="staggered-block__image-wrapper">
+          {%- if block.settings.image != blank -%}
+            <img
+              src="{{ block.settings.image | image_url: width: 1600 }}"
+              alt="{{ block.settings.image.alt | escape }}"
+              loading="lazy"
+              class="staggered-block__image"
+            >
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+        </div>
+
+        <div class="staggered-block__text-overlay" style="{{ background_style }} justify-content: {% if block.settings.text_vertical_alignment == 'top' %}flex-start{% elsif block.settings.text_vertical_alignment == 'bottom' %}flex-end{% else %}center{% endif %}; align-items: {% if block.settings.text_alignment == 'left' %}flex-start{% elsif block.settings.text_alignment == 'right' %}flex-end{% else %}center{% endif %}; text-align: {{ block.settings.text_alignment }};">
+          <div>
+            {%- if block.settings.heading != blank -%}<h3 class="staggered-block__heading">{{ block.settings.heading | escape }}</h3>{%- endif -%}
+            {%- if block.settings.subheading != blank -%}<p class="staggered-block__subheading">{{ block.settings.subheading | escape }}</p>{%- endif -%}
+            {%- if block.settings.button_label != blank and block.settings.button_link != blank -%}
+              <span class="staggered-block__button">{{ block.settings.button_label | escape }}</span>
+            {%- endif -%}
+          </div>
+        </div>
+      </a>
+    </div>
+  {%- endfor -%}
+  </div>
+</div>
+
+<style>
+  .staggered-grid-wrapper {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .staggered-grid-section {
+    --heading-font-family: 'Montserrat', sans-serif;
+    --body-font-family: 'Anonymous Pro', monospace;
+    --heading-font-size: {{ heading_font_size }}px;
+    --subheading-font-size: {{ subheading_font_size }}px;
+    --corner-radius: {{ corner_radius }}px;
+    --stagger-offset: {{ stagger_offset }}%;
+    --vertical-spacing: {{ vertical_spacing }}px;
+    --column-gap: {{ column_gap }}px;
+    
+    max-width: 1600px; 
+    margin: 0 auto;
+    padding: 1rem 1rem;
+  }
+
+  /* Desktop and Tablet Landscape */
+  @media (min-width: 769px) {
+    .staggered-grid-section {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      align-items: start;
+      gap: var(--vertical-spacing) var(--column-gap);
+      padding-bottom: calc(var(--stagger-offset) + 1rem);
+    }
+    
+    .staggered-grid-section .staggered-block:nth-child(odd) {
+      transform: translateY(var(--stagger-offset));
+    }
+
+    /* Fixed: Halved height on desktop */
+    .staggered-block__image-wrapper {
+      padding-top: 62.5% !important; /* Half of the 125% mobile height */
+      max-height: 350px; /* Constrains height on very wide screens */
+    }
+  }
+
+  /* Tablet Portrait */
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .staggered-grid-section {
+      --stagger-offset: 15%; 
+      padding: 2rem 1.5rem;
+    }
+    .staggered-block__heading {
+      font-size: calc(var(--heading-font-size) * 0.8);
+    }
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .staggered-grid-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--vertical-spacing);
+      padding: 2rem 1rem;
+    }
+  }
+
+  .staggered-block {
+    position: relative;
+    width: 100%;
+    border-radius: var(--corner-radius);
+    overflow: hidden;
+  }
+
+  .staggered-block__link-wrapper {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    opacity: 0;
+    transform: translateY(50px);
+    transition: opacity 1.2s cubic-bezier(0.25, 1, 0.5, 1), transform 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .staggered-block.is-visible .staggered-block__link-wrapper {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .staggered-block__image-wrapper {
+    position: relative;
+    padding-top: 125%; /* Default mobile aspect ratio */
+    background-color: #101010;
+    border-radius: var(--corner-radius);
+    overflow: hidden;
+  }
+
+  .staggered-block__image,
+  .staggered-block__image-wrapper .placeholder-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .staggered-block:hover .staggered-block__image {
+    transform: scale(1.05);
+  }
+ 
+  .staggered-block__text-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 2.5rem;
+    color: #ffffff;
+    z-index: 5;
+    pointer-events: none; /* Allows clicking through overlay to the link */
+  }
+
+  .staggered-block__text-overlay > div {
+    pointer-events: auto;
+  }
+  
+  .staggered-block__heading,
+  .staggered-block__subheading,
+  .staggered-block__button {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    text-shadow: 0px 2px 10px rgba(0,0,0,0.4); /* Extra legibility */
+  }
+
+  .staggered-block.is-visible .staggered-block__heading { opacity: 1; transform: translateY(0); transition-delay: 0.4s; }
+  .staggered-block.is-visible .staggered-block__subheading { opacity: 1; transform: translateY(0); transition-delay: 0.6s; }
+  .staggered-block.is-visible .staggered-block__button { opacity: 1; transform: translateY(0); transition-delay: 0.8s; }
+
+  .staggered-block__heading {
+    font-family: var(--heading-font-family);
+    font-weight: 300;
+    font-size: var(--heading-font-size);
+    margin: 0 0 0.5rem 0;
+    line-height: 1.1;
+  }
+  .staggered-block__subheading {
+    font-family: var(--body-font-family);
+    font-size: var(--subheading-font-size);
+    margin: 0 0 1rem 0;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const staggeredBlocks = document.querySelectorAll('.staggered-block');
+    if (!staggeredBlocks.length) return;
+
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.1
+    };
+
+    const observer = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    staggeredBlocks.forEach(block => observer.observe(block));
+  });
+</script>
+{% schema %}
+  {
+    "name": "Staggered Image Columns",
+    "tag": "section",
+    "class": "spaced-section",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Layout"
+      },
+      {
+        "type": "color",
+        "id": "section_bg_color",
+        "label": "Section background color",
+        "default": "#101010"
+      },
+      {
+        "type": "range",
+        "id": "corner_radius",
+        "min": 0,
+        "max": 50,
+        "step": 1,
+        "unit": "px",
+        "label": "Corner radius",
+        "default": 0
+      },
+      {
+        "type": "range",
+        "id": "stagger_offset",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "label": "Vertical offset",
+        "default": 40
+      },
+      {
+        "type": "range",
+        "id": "vertical_spacing",
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "unit": "px",
+        "label": "Vertical spacing",
+        "default": 32
+      },
+      {
+        "type": "range",
+        "id": "column_gap",
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "unit": "px",
+        "label": "Horizontal spacing",
+        "default": 32
+      },
+      {
+        "type": "header",
+        "content": "Text Settings"
+      },
+      {
+        "type": "range",
+        "id": "heading_font_size",
+        "min": 16,
+        "max": 60,
+        "step": 1,
+        "unit": "px",
+        "label": "Heading font size",
+        "default": 32
+      },
+      {
+        "type": "range",
+        "id": "subheading_font_size",
+        "min": 12,
+        "max": 30,
+        "step": 1,
+        "unit": "px",
+        "label": "Subheading & button font size",
+        "default": 16
+      }
+    ],
+    "blocks": [
+      {
+        "type": "image_block",
+        "name": "Image Column",
+        "limit": 6,
+        "settings": [
+          {
+            "type": "image_picker",
+            "id": "image",
+            "label": "Image"
+          },
+          {
+            "type": "text",
+            "id": "heading",
+            "label": "Heading",
+            "default": "Image Heading"
+          },
+          {
+            "type": "text",
+            "id": "subheading",
+            "label": "Subheading",
+            "default": "Describe the image or feature."
+          },
+          {
+            "type": "text",
+            "id": "button_label",
+            "label": "Button label",
+            "default": "Learn More"
+          },
+          {
+            "type": "url",
+            "id": "button_link",
+            "label": "Button link"
+          },
+          {
+            "type": "header",
+            "content": "Text Position"
+          },
+          {
+            "type": "select",
+            "id": "text_alignment",
+            "label": "Text alignment",
+            "options": [
+              { "value": "left", "label": "Left" },
+              { "value": "center", "label": "Center" },
+              { "value": "right", "label": "Right" }
+            ],
+            "default": "center"
+          },
+          {
+            "type": "select",
+            "id": "text_vertical_alignment",
+            "label": "Text position",
+            "options": [
+              { "value": "top", "label": "Top" },
+              { "value": "center", "label": "Center" },
+              { "value": "bottom", "label": "Bottom" }
+            ],
+            "default": "center"
+          },
+          {
+            "type": "header",
+            "content": "Overlay"
+          },
+          {
+            "type": "color",
+            "id": "overlay_color",
+            "label": "Color",
+            "default": "#000000"
+          },
+          {
+            "type": "range",
+            "id": "overlay_opacity",
+            "min": 0,
+            "max": 1,
+            "step": 0.1,
+            "label": "Opacity",
+            "default": 0.5
+          },
+          {
+            "type": "select",
+            "id": "gradient_direction",
+            "label": "Style",
+            "options": [
+              { "value": "up", "label": "Gradient up" },
+              { "value": "down", "label": "Gradient down" },
+              { "value": "solid", "label": "Solid" }
+            ],
+            "default": "up"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Staggered Image Columns",
+        "blocks": [
+          { "type": "image_block" },
+          { "type": "image_block" },
+          { "type": "image_block" },
+          { "type": "image_block" }
+        ]
+      }
+    ]
+  }
+{% endschema %}

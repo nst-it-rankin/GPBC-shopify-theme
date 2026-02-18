@@ -1,0 +1,269 @@
+{% doc %}
+  @prompt
+    image with text top right and bottom left but the text is half floating off of the image
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-floating-text-image-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  .ai-floating-text-image__wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .ai-floating-text-image__img-{{ ai_gen_id }} {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: {{ block.settings.image_border_radius }}px;
+  }
+
+  .ai-floating-text-image__placeholder-{{ ai_gen_id }} {
+    background-color: #f4f4f4;
+    width: 100%;
+    height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: {{ block.settings.image_border_radius }}px;
+  }
+
+  .ai-floating-text-image__placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    max-width: 300px;
+    max-height: 300px;
+  }
+
+  .ai-floating-text-image__text-{{ ai_gen_id }} {
+    position: absolute;
+    background-color: {{ block.settings.text_background_color }};
+    color: {{ block.settings.text_color }};
+    padding: {{ block.settings.text_padding }}px;
+    border-radius: {{ block.settings.text_border_radius }}px;
+    font-size: {{ block.settings.text_size }}px;
+    line-height: 1.4;
+    max-width: {{ block.settings.text_max_width }}px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 2;
+  }
+
+  .ai-floating-text-image__text--top-right-{{ ai_gen_id }} {
+    top: {{ block.settings.top_text_vertical_offset }}px;
+    right: {{ block.settings.top_text_horizontal_offset }}px;
+    transform: translateX(50%);
+  }
+
+  .ai-floating-text-image__text--bottom-left-{{ ai_gen_id }} {
+    bottom: {{ block.settings.bottom_text_vertical_offset }}px;
+    left: {{ block.settings.bottom_text_horizontal_offset }}px;
+    transform: translateX(-50%);
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-floating-text-image__text-{{ ai_gen_id }} {
+      font-size: {{ block.settings.text_size | times: 0.9 }}px;padding: {{ block.settings.text_padding | times: 0.8 }}px;
+      max-width: {{ block.settings.text_max_width | times: 0.8 }}px;
+    }
+
+    .ai-floating-text-image__text--top-right-{{ ai_gen_id }} {
+      top: {{ block.settings.top_text_vertical_offset | times: 0.7 }}px;
+      right: {{ block.settings.top_text_horizontal_offset | times: 0.7 }}px;
+    }
+
+    .ai-floating-text-image__text--bottom-left-{{ ai_gen_id }} {
+      bottom: {{ block.settings.bottom_text_vertical_offset | times: 0.7 }}px;
+      left: {{ block.settings.bottom_text_horizontal_offset | times: 0.7 }}px;
+    }
+  }
+{% endstyle %}<div class="ai-floating-text-image-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-floating-text-image__wrapper-{{ ai_gen_id }}">
+    {% if block.settings.image %}
+      <img
+        src="{{ block.settings.image | image_url: width: 1200 }}"
+        alt="{{ block.settings.image.alt | escape }}"
+        class="ai-floating-text-image__img-{{ ai_gen_id }}"
+        loading="lazy"
+        width="{{ block.settings.image.width }}"
+        height="{{ block.settings.image.height }}"
+      >
+    {% else %}
+      <div class="ai-floating-text-image__placeholder-{{ ai_gen_id }}">
+        {{ 'image' | placeholder_svg_tag }}
+      </div>
+    {% endif %}
+
+    {% if block.settings.top_right_text != blank %}
+      <div class="ai-floating-text-image__text-{{ ai_gen_id }} ai-floating-text-image__text--top-right-{{ ai_gen_id }}">
+        {{ block.settings.top_right_text }}
+      </div>
+    {% endif %}
+
+    {% if block.settings.bottom_left_text != blank %}
+      <div class="ai-floating-text-image__text-{{ ai_gen_id }} ai-floating-text-image__text--bottom-left-{{ ai_gen_id }}">
+        {{ block.settings.bottom_left_text }}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Floating Text Image",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Image border radius",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Text Content"
+    },
+    {
+      "type": "richtext",
+      "id": "top_right_text",
+      "label": "Top right text",
+      "default": "<p>Premium Quality</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "bottom_left_text",
+      "label": "Bottom left text",
+      "default": "<p>New Collection</p>"
+    },
+    {
+      "type": "header",
+      "content": "Text Style"
+    },
+    {
+      "type": "color",
+      "id": "text_background_color",
+      "label": "Text background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Text size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "text_padding",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Text padding",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "text_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Text border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "text_max_width",
+      "min": 120,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Text max width",
+      "default": 200
+    },
+    {
+      "type": "header",
+      "content": "Top Right Text Position"
+    },
+    {
+      "type": "range",
+      "id": "top_text_vertical_offset",
+      "min": -50,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Vertical offset",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "top_text_horizontal_offset",
+      "min": -50,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Horizontal offset",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Bottom Left Text Position"
+    },
+    {
+      "type": "range",
+      "id": "bottom_text_vertical_offset",
+      "min": -50,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Vertical offset",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "bottom_text_horizontal_offset",
+      "min": -50,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Horizontal offset",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Floating Text Image"
+    }
+  ]
+}
+{% endschema %}

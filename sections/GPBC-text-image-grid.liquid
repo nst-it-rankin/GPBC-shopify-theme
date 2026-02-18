@@ -1,0 +1,87 @@
+{% schema %}
+{
+  "name": "Image with Text Grid",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background Image"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text_block",
+      "name": "Text Block",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "number",
+          "id": "x_position",
+          "label": "X Position (%)",
+          "default": 50
+        },
+        {
+          "type": "number",
+          "id": "y_position",
+          "label": "Y Position (%)",
+          "default": 50
+        },
+        {
+          "type": "select",
+          "id": "color",
+          "label": "Text Color",
+          "options": [
+            { "value": "white", "label": "White" },
+            { "value": "black", "label": "Black" },
+            { "value": "gold", "label": "Gold" }
+          ],
+          "default": "white"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 20,
+  "presets": [
+    {
+      "name": "Image with Text Grid",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}
+{%  style %}
+.text-grid-section {
+  position: relative;
+  width: 100%;
+  padding-top: 50%; /* makes section roughly square, adjust as needed */
+  background-size: cover;
+  background-position: center;
+}
+
+.text-grid-block {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 2rem; /* tweak per your style */
+  font-weight: bold;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none; /* so clicks go through to buttons if any */
+}
+{% endstyle %}
+
+<div class="text-grid-section" style="background-image: url({{ section.settings.background_image | img_url: 'master' }});">
+  {% for block in section.blocks %}
+    <div class="text-grid-block"
+         style="
+           left: {{ block.settings.x_position }}%;
+           top: {{ block.settings.y_position }}%;
+           color: {{ block.settings.color }};
+         ">
+      {{ block.settings.text }}
+    </div>
+  {% endfor %}
+</div>

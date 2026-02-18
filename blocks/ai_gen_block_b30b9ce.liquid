@@ -1,0 +1,309 @@
+{% doc %}
+  @prompt
+    full screen video autoplays and loops, can i have border radius for the video adn i dont need the text or color overlay, the video doesnt need to be sticky it can stay in one place and not effected by scroll, can i get the border radius to be different optons for top and bottom, can i get the video to be 93% vh
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-fullscreen-video-{{ ai_gen_id }} {
+    position: relative;
+    width: 100vw;
+    height: 93vh;
+    overflow: hidden;
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.video_padding }}px;
+    box-sizing: border-box;
+  }
+
+  .ai-fullscreen-video__video-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;border-radius: {{ block.settings.video_border_radius_top }}px {{ block.settings.video_border_radius_top }}px {{ block.settings.video_border_radius_bottom }}px {{ block.settings.video_border_radius_bottom }}px;
+  }
+
+  .ai-fullscreen-video__placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: {{ block.settings.placeholder_background }};
+    color: {{ block.settings.placeholder_text_color }};
+    border-radius: {{ block.settings.video_border_radius_top }}px {{ block.settings.video_border_radius_top }}px {{ block.settings.video_border_radius_bottom }}px {{ block.settings.video_border_radius_bottom }}px;
+  }
+
+  .ai-fullscreen-video__placeholder-{{ ai_gen_id }} svg {
+    width: 200px;
+    height: 200px;
+    opacity: 0.5;
+  }
+
+  .ai-fullscreen-video__controls-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: {{ block.settings.video_padding | plus: 20 }}px;
+    right: {{ block.settings.video_padding | plus: 20 }}px;
+    z-index: 3;
+    display: flex;
+    gap: 12px;
+  }
+
+  .ai-fullscreen-video__control-button-{{ ai_gen_id }} {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s ease;
+    backdrop-filter: blur(10px);
+  }
+
+  .ai-fullscreen-video__control-button-{{ ai_gen_id }}:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .ai-fullscreen-video__control-button-{{ ai_gen_id }} svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-fullscreen-video__controls-{{ ai_gen_id }} {
+      bottom: {{ block.settings.video_padding | plus: 16 }}px;
+      right: {{ block.settings.video_padding | plus: 16 }}px;
+    }
+  }
+{% endstyle %}
+
+<fullscreen-video-{{ ai_gen_id }}
+  class="ai-fullscreen-video-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  {% if block.settings.video_url != blank %}
+    <video
+      class="ai-fullscreen-video__video-{{ ai_gen_id }}"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      aria-label="Background video"
+    >
+      <source src="{{ block.settings.video_url }}" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+  {% else %}
+    <div class="ai-fullscreen-video__placeholder-{{ ai_gen_id }}">
+      {{ 'hero-apparel-1' | placeholder_svg_tag }}
+    </div>
+  {% endif %}
+
+  {% if block.settings.show_controls %}
+    <div class="ai-fullscreen-video__controls-{{ ai_gen_id }}">
+      <button
+        class="ai-fullscreen-video__control-button-{{ ai_gen_id }}"
+        data-action="play-pause"
+        aria-label="Play or pause video"
+      ><svg class="play-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+        <svg class="pause-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+          <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+        </svg>
+      </button>
+
+      <button
+        class="ai-fullscreen-video__control-button-{{ ai_gen_id }}"
+        data-action="mute-unmute"
+        aria-label="Mute or unmute video"
+      >
+        <svg class="volume-on-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+        <svg class="volume-off-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+          <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 2121 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
+      </button>
+    </div>
+  {% endif %}
+</fullscreen-video-{{ ai_gen_id }}><script>
+  (function() {
+    class FullscreenVideo{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.video = null;
+        this.playPauseBtn = null;
+        this.muteBtn = null;
+      }
+
+      connectedCallback() {
+        this.video = this.querySelector('.ai-fullscreen-video__video-{{ ai_gen_id }}');
+        this.playPauseBtn = this.querySelector('[data-action="play-pause"]');
+        this.muteBtn = this.querySelector('[data-action="mute-unmute"]');
+
+        if (this.video) {
+          this.setupVideoEvents();
+        }
+
+        if (this.playPauseBtn) {
+          this.setupPlayPauseButton();
+        }
+
+        if (this.muteBtn) {
+          this.setupMuteButton();
+        }
+      }
+
+      setupVideoEvents() {
+        this.video.addEventListener('play', () => {
+          this.updatePlayPauseIcon(true);
+        });
+
+        this.video.addEventListener('pause', () => {
+          this.updatePlayPauseIcon(false);
+        });
+
+        this.video.addEventListener('volumechange', () => {
+          this.updateMuteIcon();
+        });
+      }
+
+      setupPlayPauseButton() {
+        this.playPauseBtn.addEventListener('click', () => {
+          if (this.video.paused) {
+            this.video.play();
+          } else {
+            this.video.pause();
+          }
+        });
+      }
+
+      setupMuteButton() {
+        this.muteBtn.addEventListener('click', () => {
+          this.video.muted = !this.video.muted;
+        });
+      }
+
+      updatePlayPauseIcon(isPlaying) {
+        if (!this.playPauseBtn) return;
+
+        const playIcon = this.playPauseBtn.querySelector('.play-icon');
+        const pauseIcon = this.playPauseBtn.querySelector('.pause-icon');
+
+        if (isPlaying) {
+          playIcon.style.display = 'none';
+          pauseIcon.style.display = 'block';
+        } else {
+          playIcon.style.display = 'block';
+          pauseIcon.style.display = 'none';
+        }
+      }
+
+      updateMuteIcon() {
+        if (!this.muteBtn) return;
+
+        const volumeOnIcon = this.muteBtn.querySelector('.volume-on-icon');
+        const volumeOffIcon = this.muteBtn.querySelector('.volume-off-icon');
+
+        if (this.video.muted) {
+          volumeOnIcon.style.display = 'none';
+          volumeOffIcon.style.display = 'block';
+        } else {
+          volumeOnIcon.style.display = 'block';
+          volumeOffIcon.style.display = 'none';
+        }
+      }
+    }
+
+    customElements.define('fullscreen-video-{{ ai_gen_id }}', FullscreenVideo{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Fullscreen video",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Video"
+    },
+    {
+      "type": "url",
+      "id": "video_url",
+      "label": "Video URL",
+      "info": "Upload your video file to Files in your Shopify admin and use the URL here"
+    },
+    {
+      "type": "range",
+      "id": "video_border_radius_top",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Top border radius",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "video_border_radius_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom border radius",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "video_padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Video padding",
+      "default": 0,
+      "info": "Space around the video"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_controls",
+      "label": "Show video controls",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#000000",
+      "info": "Visible when video has padding or border radius"
+    },
+    {
+      "type": "color",
+      "id": "placeholder_background",
+      "label": "Placeholder background",
+      "default": "#f4f4f4"
+    },
+    {
+      "type": "color",
+      "id": "placeholder_text_color",
+      "label": "Placeholder text color",
+      "default": "#666666"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Fullscreen video"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}

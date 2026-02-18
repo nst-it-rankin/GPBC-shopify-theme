@@ -1,0 +1,602 @@
+{% doc %}
+  @prompt
+    product list but there is a menu up top that when you click on it it changes the products in the list to those tht are in that collection
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-product-filter-{{ ai_gen_id }} {
+    margin-bottom: 40px;
+  }
+
+  .ai-product-filter-menu-{{ ai_gen_id }} {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 30px;
+    justify-content: {{ block.settings.menu_alignment }};
+  }
+
+  .ai-product-filter-button-{{ ai_gen_id }} {
+    padding: 10px 20px;
+    background-color: {{ block.settings.menu_bg_color }};
+    color: {{ block.settings.menu_text_color }};
+    border: 1px solid {{ block.settings.menu_border_color }};
+    border-radius: {{ block.settings.menu_border_radius }}px;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+  }
+
+  .ai-product-filter-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.menu_hover_bg_color }};
+    color: {{ block.settings.menu_hover_text_color }};
+  }
+
+  .ai-product-filter-button-{{ ai_gen_id }}.active {
+    background-color: {{ block.settings.menu_active_bg_color }};
+    color: {{ block.settings.menu_active_text_color }};
+  }
+
+  .ai-product-grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat({{ block.settings.columns_desktop }}, 1fr);
+    gap: {{ block.settings.grid_gap }}px;
+  }
+
+  .ai-product-card-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .ai-product-card-image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    margin-bottom: 15px;
+    overflow: hidden;
+    border-radius: {{ block.settings.image_border_radius }}px;
+  }
+
+  .ai-product-card-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: auto;
+    aspect-ratio: {{ block.settings.image_aspect_ratio }};
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  {% if block.settings.image_hover_effect == 'zoom' %}
+    .ai-product-card-{{ ai_gen_id }}:hover .ai-product-card-image-{{ ai_gen_id }} {
+      transform: scale(1.05);
+    }
+  {% endif %}
+
+  .ai-product-card-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: auto;
+    aspect-ratio: {{ block.settings.image_aspect_ratio }};
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-product-card-placeholder-{{ ai_gen_id }} svg {
+    width: 50%;
+    height: 50%;
+    opacity: 0.5;
+  }
+
+  .ai-product-card-info-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .ai-product-card-title-{{ ai_gen_id }} {
+    margin: 0 0 8px 0;
+    font-size: {{ block.settings.title_size }}px;
+    color: {{ block.settings.title_color }};
+    {% if block.settings.title_transform == 'uppercase' %}
+      text-transform: uppercase;
+    {% endif %}
+  }
+
+  .ai-product-card-vendor-{{ ai_gen_id }} {
+    margin: 0 0 8px 0;
+    font-size: {{ block.settings.vendor_size }}px;
+    color: {{ block.settings.vendor_color }};
+    {% if block.settings.show_vendor == false %}
+      display: none;
+    {% endif %}
+  }
+
+  .ai-product-card-price-{{ ai_gen_id }} {
+    margin: 0;
+    font-size: {{ block.settings.price_size }}px;
+    color: {{ block.settings.price_color }};
+  }
+
+  .ai-product-card-price-compare-{{ ai_gen_id }} {
+    text-decoration: line-through;
+    color: {{ block.settings.compare_price_color }};
+    margin-right: 8px;
+  }
+
+  .ai-product-card-badge-{{ ai_gen_id }} {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 5px 10px;
+    background-color: {{ block.settings.sale_badge_bg_color }};
+    color: {{ block.settings.sale_badge_text_color }};
+    font-size: 12px;
+    border-radius: 4px;
+    z-index: 1;
+    {% if block.settings.show_sale_badge == false %}
+      display: none;
+    {% endif %}
+  }
+
+  .ai-no-products-{{ ai_gen_id }} {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px;
+    color: {{ block.settings.title_color }};
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-product-grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat({{ block.settings.columns_mobile }}, 1fr);
+    }
+  }
+{% endstyle %}
+
+<div class="ai-product-filter-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-product-filter-menu-{{ ai_gen_id }}">
+    {% for collection in block.settings.collections %}
+      <button 
+        class="ai-product-filter-button-{{ ai_gen_id }} {% if forloop.first %}active{% endif %}" 
+        data-collection-id="{{ collection.id }}"
+      >
+        {{ collection.title }}
+      </button>
+    {% endfor %}
+  </div>
+
+  <div class="ai-product-grid-{{ ai_gen_id }}">
+    {% assign first_collection = block.settings.collections.first %}
+    {% if first_collection != blank %}
+      {% assign products = first_collection.products %}
+      {% assign product_limit = block.settings.products_per_collection | default: 4 %}
+      
+      {% if products.size > 0 %}
+        {% for product in products limit: product_limit %}
+          <a href="{{ product.url }}" class="ai-product-card-{{ ai_gen_id }}">
+            <div class="ai-product-card-image-wrapper-{{ ai_gen_id }}">
+              {% if product.featured_image %}
+                <img 
+                  src="{{ product.featured_image | image_url: width: 500 }}"
+                  alt="{{ product.featured_image.alt | escape }}"
+                  loading="lazy"
+                  class="ai-product-card-image-{{ ai_gen_id }}"
+                  width="500"
+                  height="{{ 500 | divided_by: block.settings.image_aspect_ratio | round }}"
+                >
+              {% else %}
+                <div class="ai-product-card-placeholder-{{ ai_gen_id }}">
+                  {{ 'product-1' | placeholder_svg_tag }}
+                </div>
+              {% endif %}
+              
+              {% if product.compare_at_price > product.price and block.settings.show_sale_badge %}
+                <div class="ai-product-card-badge-{{ ai_gen_id }}">{{ block.settings.sale_badge_text }}</div>
+              {% endif %}
+            </div>
+            
+            <div class="ai-product-card-info-{{ ai_gen_id }}">
+              {% if block.settings.show_vendor %}
+                <p class="ai-product-card-vendor-{{ ai_gen_id }}">{{ product.vendor }}</p>
+              {% endif %}
+              
+              <h3 class="ai-product-card-title-{{ ai_gen_id }}">{{ product.title }}</h3><p class="ai-product-card-price-{{ ai_gen_id }}">
+                {% if product.compare_at_price > product.price %}
+                  <span class="ai-product-card-price-compare-{{ ai_gen_id }}">{{ product.compare_at_price | money }}</span>
+                {% endif %}
+                <span>{{ product.price | money }}</span>
+              </p>
+            </div>
+          </a>
+        {% endfor %}
+      {% else %}
+        <div class="ai-no-products-{{ ai_gen_id }}"><p>No products found in this collection</p>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="ai-no-products-{{ ai_gen_id }}">
+        <p>Please select at least one collection in the block settings</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  (function() {
+    class ProductFilter extends HTMLElement {
+      constructor() {
+        super();
+        this.filterButtons = this.querySelectorAll('.ai-product-filter-button-{{ ai_gen_id }}');
+        this.productGrid = this.querySelector('.ai-product-grid-{{ ai_gen_id }}');
+        this.collections = {};
+        this.productLimit = {{ block.settings.products_per_collection | default: 4 }};
+        this.init();
+      }
+
+      init() {
+        this.filterButtons.forEach(button => {
+          button.addEventListener('click', this.handleFilterClick.bind(this));
+        });
+      }
+
+      async handleFilterClick(event) {
+        const button = event.currentTarget;
+        const collectionId = button.dataset.collectionId;
+        
+        // Update active button
+        this.filterButtons.forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+        
+        // Show loading state
+        this.productGrid.innerHTML = '<div class="ai-no-products-{{ ai_gen_id }}"><p>Loading products...</p></div>';
+        
+        try {
+          // Check if we already have the collection data cached
+          if (!this.collections[collectionId]) {
+            // Fetch collection data
+            const response = await fetch(`/collections/${collectionId}?view=ajax-products&limit=${this.productLimit}`);
+            if (!response.ok) {
+              throw new Error('Failed to load products');
+            }
+            const html = await response.text();
+            
+            // Create a temporary element to parse the HTML
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const products = Array.from(doc.querySelectorAll('.product-item'));
+            
+            // Cache the collection data
+            this.collections[collectionId] = products.length > 0 ? 
+              products.map(product => product.outerHTML).join('') : 
+              '<div class="ai-no-products-{{ ai_gen_id }}"><p>No products found in this collection</p></div>';
+          }
+          
+          // Update the product grid with the cached collection data
+          this.productGrid.innerHTML = this.collections[collectionId];
+          
+        } catch (error) {
+          console.error('Error fetching products:', error);
+          this.productGrid.innerHTML = '<div class="ai-no-products-{{ ai_gen_id }}"><p>Error loading products. Please try again.</p></div>';
+        }
+      }
+    }
+
+    customElements.define('product-filter-{{ ai_gen_id }}', ProductFilter);
+    
+    // Initialize the component
+    const productFilterElement = document.querySelector('.ai-product-filter-{{ ai_gen_id }}');
+    if (productFilterElement) {
+      new ProductFilter();
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Collection Filter",
+  "tag": null,
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Collections"
+    },
+    {
+      "type": "collection_list",
+      "id": "collections",
+      "label": "Collections to show",
+      "limit": 6
+    },
+    {
+      "type": "range",
+      "id": "products_per_collection",
+      "min": 2,
+      "max": 24,
+      "step": 1,
+      "default": 4,
+      "label": "Products per collection"
+    },
+    {
+      "type": "header",
+      "content": "Menu Style"
+    },
+    {
+      "type": "select",
+      "id": "menu_alignment",
+      "label": "Menu alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "color",
+      "id": "menu_bg_color",
+      "label": "Menu background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "menu_text_color",
+      "label": "Menu text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "menu_border_color",
+      "label": "Menu border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "menu_hover_bg_color",
+      "label": "Menu hover background color",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "menu_hover_text_color",
+      "label": "Menu hover text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "menu_active_bg_color",
+      "label": "Menu active background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "menu_active_text_color",
+      "label": "Menu active text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "menu_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Menu border radius",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Grid Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "label": "Columns on desktop"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "default": 20,
+      "label": "Grid gap",
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Product Cards"
+    },
+    {
+      "type": "select",
+      "id": "image_aspect_ratio",
+      "label": "Image aspect ratio",
+      "options": [
+        {
+          "value": "1/1",
+          "label": "1:1 (Square)"
+        },
+        {
+          "value": "3/4",
+          "label": "3:4 (Portrait)"
+        },
+        {
+          "value": "4/3",
+          "label": "4:3 (Landscape)"
+        },
+        {
+          "value": "16/9",
+          "label": "16:9 (Widescreen)"
+        }
+      ],
+      "default": "1/1"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Image border radius",
+      "default": 8
+    },
+    {
+      "type": "select",
+      "id": "image_hover_effect",
+      "label": "Image hover effect",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom"
+        }
+      ],
+      "default": "zoom"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "title_transform",
+      "label": "Product title case",
+      "options": [
+        {
+          "value": "none",
+          "label": "Normal"
+        },
+        {
+          "value": "uppercase",
+          "label": "UPPERCASE"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "header",
+      "content": "Sale Badge"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sale_badge",
+      "label": "Show sale badge",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "sale_badge_text",
+      "label": "Sale badge text",
+      "default": "Sale"
+    },
+    {
+      "type": "color",
+      "id": "sale_badge_bg_color",
+      "label": "Sale badge background color",
+      "default": "#e4002b"
+    },
+    {
+      "type": "color",
+      "id": "sale_badge_text_color",
+      "label": "Sale badge text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "label": "Title size",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "vendor_size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Vendor size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "vendor_color",
+      "label": "Vendor color",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Price size",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "compare_price_color",
+      "label": "Compare price color",
+      "default": "#666666"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection Filter"
+    }
+  ]
+}
+{% endschema %}

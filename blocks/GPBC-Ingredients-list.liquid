@@ -1,0 +1,121 @@
+{% comment %}
+  Ingredients Grid Section
+  Displays all entries from the `main_ingredients` metaobject in a responsive grid.
+{% endcomment %}
+
+<section class="ingredients-grid-section color-{{ section.settings.color_scheme }}">
+  <div class="ingredients-grid"
+       style="--grid-mobile: {{ section.settings.mobile_columns }}; --grid-desktop: {{ section.settings.desktop_columns }}; --radius: {{ section.settings.border_radius }}px;">
+    {% for ingredient in shop.metaobjects.main_ingredients.values %}
+      {% assign bg_color = ingredient.css_color | default: section.settings.default_color %}
+      {% assign handle_name = ingredient.ingredient_name | handle %}
+      <a href="/pages/ingredients/{{ handle_name }}"
+         class="ingredient-item"
+         style="background-color: {{ bg_color }};">
+         
+        {% if ingredient.image %}
+          <img 
+            src="{{ ingredient.image | image_url: width: 200 }}" 
+            alt="{{ ingredient.ingredient_name | escape }}" 
+            width="200" 
+            height="200" 
+            loading="lazy"
+          >
+        {% endif %}
+        
+        <span>{{ ingredient.ingredient_name }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<style>
+.ingredients-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-mobile), 1fr);
+  gap: 1rem;
+}
+
+@media screen and (min-width: 750px) {
+  .ingredients-grid {
+    grid-template-columns: repeat(var(--grid-desktop), 1fr);
+  }
+}
+
+.ingredient-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  border-radius: var(--radius);
+  color: var(--color-foreground);
+  text-align: center;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ingredient-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.ingredient-item img {
+  border-radius: 50%;
+  margin-bottom: 0.5rem;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+}
+</style>
+
+{% schema %}
+{
+  "name": "Ingredients Grid",
+  "settings": [
+    {
+      "type": "range",
+      "id": "mobile_columns",
+      "label": "Mobile columns",
+      "min": 1,
+      "max": 4,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "desktop_columns",
+      "label": "Desktop columns",
+      "min": 2,
+      "max": 6,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border radius (px)",
+      "min": 0,
+      "max": 50,
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "default_color",
+      "label": "Default background color",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "background-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ingredients Grid",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}

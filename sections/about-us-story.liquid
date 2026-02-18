@@ -1,0 +1,94 @@
+{% schema %}
+{
+  "name": "About Us Story",
+  "settings": [
+    {
+      "type": "text",
+      "id": "hero_title",
+      "label": "Hero Title",
+      "default": "About Us"
+    },
+    {
+      "type": "textarea",
+      "id": "hero_mission",
+      "label": "Mission Statement / Intro",
+      "default": "Our mission is..."
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero Image"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "process",
+      "name": "Process Step",
+      "settings": [
+        { "type": "text", "id": "step_title", "label": "Step Title" },
+        { "type": "textarea", "id": "step_description", "label": "Step Description" },
+        { "type": "image_picker", "id": "step_image", "label": "Step Image" }
+      ]
+    },
+    {
+      "type": "founder",
+      "name": "Founder Story",
+      "settings": [
+        { "type": "text", "id": "founder_title", "label": "Founder Title", "default": "Our Founder" },
+        { "type": "textarea", "id": "founder_story", "label": "Founder Story" },
+        { "type": "image_picker", "id": "founder_image", "label": "Founder Image" }
+      ]
+    },
+    {
+      "type": "cta",
+      "name": "Call to Action",
+      "settings": [
+        { "type": "text", "id": "cta_text", "label": "Button Text", "default": "Learn More" },
+        { "type": "url", "id": "cta_link", "label": "Button Link" }
+      ]
+    }
+  ],
+  "max_blocks": 10,
+  "presets": [
+    {
+      "name": "About Us Story",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}
+
+<div class="about-hero">
+  <h1>{{ section.settings.hero_title }}</h1>
+  <div class="about-hero-mission">
+    <p>{{ section.settings.hero_mission }}</p>
+    {% if section.settings.hero_image != blank %}
+      <img src="{{ section.settings.hero_image | img_url: '800x' }}" alt="About Us Hero">
+    {% endif %}
+  </div>
+</div>
+
+{% for block in section.blocks %}
+  {% case block.type %}
+    {% when 'process' %}
+      <div class="about-process-step">
+        <h2>{{ block.settings.step_title }}</h2>
+        <p>{{ block.settings.step_description }}</p>
+        {% if block.settings.step_image != blank %}
+          <img src="{{ block.settings.step_image | img_url: '600x' }}" alt="Process Step">
+        {% endif %}
+      </div>
+    {% when 'founder' %}
+      <div class="about-founder-story">
+        <h2>{{ block.settings.founder_title }}</h2>
+        <p>{{ block.settings.founder_story }}</p>
+        {% if block.settings.founder_image != blank %}
+          <img src="{{ block.settings.founder_image | img_url: '400x' }}" alt="Founder">
+        {% endif %}
+      </div>
+    {% when 'cta' %}
+      <div class="about-cta">
+        <a href="{{ block.settings.cta_link }}" class="btn">{{ block.settings.cta_text }}</a>
+      </div>
+  {% endcase %}
+{% endfor %}

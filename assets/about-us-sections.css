@@ -1,0 +1,105 @@
+/* About Us Sections Styling - matches theme aesthetic */
+
+.about-hero-mission {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem 2rem 2rem;
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+.about-hero-mission h1 {
+  font-family: 'Ranade-Bold', 'Ranade-Regular', sans-serif;
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  letter-spacing: 0.02em;
+}
+.about-hero-mission .mission-statement {
+  font-family: 'Ranade-Regular', sans-serif;
+  font-size: 1.25rem;
+  margin-bottom: 2rem;
+  max-width: 700px;
+  text-align: center;
+}
+.about-hero-mission img {
+  border-radius: 2rem;
+  box-shadow: 0 8px 32px rgb(var(--color-shadow-rgb) / 0.12);
+  margin-top: 1.5rem;
+  max-width: 600px;
+}
+
+.about-process {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding: 2rem 2rem 4rem 2rem;
+  background: var(--color-background);
+}
+.process-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgb(var(--color-foreground-rgb) / 0.03);
+  border-radius: 1.5rem;
+  padding: 2rem;
+  box-shadow: 0 4px 16px rgb(var(--color-shadow-rgb) / 0.08);
+  max-width: 700px;
+  margin: 0 auto;
+}
+.process-step h2 {
+  font-family: 'Ranade-Medium', 'Ranade-Regular', sans-serif;
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.process-step p {
+  font-family: 'Ranade-Light', 'Ranade-Regular', sans-serif;
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.process-step img {
+  border-radius: 1rem;
+  max-width: 400px;
+  margin-top: 1rem;
+}
+
+.about-founder-story {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 2rem 4rem 2rem;
+  background: var(--color-background);
+}
+.about-founder-story h2 {
+  font-family: 'Ranade-Bold', 'Ranade-Regular', sans-serif;
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+.about-founder-story p {
+  font-family: 'Ranade-Regular', sans-serif;
+  font-size: 1.15rem;
+  margin-bottom: 1.5rem;
+  max-width: 700px;
+  text-align: center;
+}
+.about-founder-story img {
+  border-radius: 50%;
+  box-shadow: 0 4px 16px rgb(var(--color-shadow-rgb) / 0.10);
+  width: 180px;
+  height: 180px;
+  object-fit: cover;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 700px) {
+  .about-hero-mission, .about-process, .about-founder-story {
+    padding: 2rem 1rem;
+  }
+  .about-hero-mission h1, .about-founder-story h2 {
+    font-size: 1.5rem;
+  }
+  .about-hero-mission img, .process-step img {
+    max-width: 100%;
+  }
+}

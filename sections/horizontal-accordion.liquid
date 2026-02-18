@@ -1,0 +1,352 @@
+{% comment %}
+  Golden Petal - Final Cinematic Accordion
+  - Mobile: Fluid Scroll Animation
+  - Desktop: Hover Radius Effect (26px)
+{% endcomment %}
+
+{% assign block_count = section.blocks.size %}
+
+<div class="gp-accordion-wrapper section-{{ section.id }}" data-section-id="{{ section.id }}">
+  <div class="gp-accordion-container gp-mobile-carousel
+    {% if block_count == 1 %}gp-single-layout{% elsif block_count == 2 %}gp-dual-layout{% endif %}">
+    
+    {% for block in section.blocks %}
+      <div class="gp-accordion-item" {{ block.shopify_attributes }}>
+        <a href="{{ block.settings.link }}" class="gp-item-link">
+          <div class="gp-image-container">
+            {% if block.settings.image != blank %}
+              <img src="{{ block.settings.image | image_url: width: 1600 }}" 
+                   alt="{{ block.settings.title }}" 
+                   class="gp-image"
+                   loading="lazy">
+            {% else %}
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'gp-placeholder' }}
+            {% endif %}
+            <div class="gp-overlay"></div>
+          </div>
+          
+          <div class="gp-card-footer">
+            <div class="gp-text-stack">
+              {% if block.settings.description != blank %}
+                <div class="gp-description">{{ block.settings.description }}</div>
+              {% endif %}
+              <h3 class="gp-title h3">{{ block.settings.title }}</h3>
+            </div>
+            
+            <div class="gp-arrow-link">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% style %}
+:root {
+  --gp-speed: 1.4s;
+  --gp-curve: cubic-bezier(0.25, 1, 0.3, 1); 
+}
+
+.gp-accordion-wrapper {
+  background: {{ section.settings.bg_color }};
+  overflow: hidden;
+  padding: {{ section.settings.padding_v }}px 0;
+}
+
+.gp-accordion-container {
+  display: flex;
+  height: {{ section.settings.desktop_height }}vh;
+  width: 100%;
+  gap: 0;
+  transition: all var(--gp-speed) var(--gp-curve);
+}
+
+/* --- SHARED ITEM STYLES --- */
+.gp-accordion-item {
+  position: relative;
+  overflow: hidden;
+  /* Added border-radius to transition for smooth corner rounding */
+  transition: flex var(--gp-speed) var(--gp-curve), 
+              width var(--gp-speed) var(--gp-curve), 
+              transform var(--gp-speed) var(--gp-curve),
+              border-radius var(--gp-speed) var(--gp-curve);
+  will-change: transform;
+}
+
+.gp-item-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+}
+
+/* --- DESKTOP LAYOUTS --- */
+@media screen and (min-width: 769px) {
+  
+  /* Single & Dual Defaults */
+  .gp-single-layout { justify-content: center; align-items: center; }
+  .gp-single-layout .gp-accordion-item { flex: 0 0 60vw; height: 90%; border-radius: 30px; }
+  .gp-single-layout .gp-accordion-item:hover { transform: scale(1.02); }
+
+  .gp-dual-layout { justify-content: center; gap: 40px; }
+  .gp-dual-layout .gp-accordion-item { flex: 0 0 40vw; border-radius: 20px; }
+  .gp-dual-layout .gp-accordion-item:hover { flex: 0 0 50vw; }
+
+  /* 3+ Blocks Default Layout */
+  .gp-accordion-container:not(.gp-single-layout):not(.gp-dual-layout) .gp-accordion-item {
+    flex: 1;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    border-radius: 0px; /* Start square */
+  }
+
+  /* HOVER EFFECT: Expands + Rounds Corners to 26px */
+  .gp-accordion-container:not(.gp-single-layout):not(.gp-dual-layout) .gp-accordion-item:hover {
+    flex: 3.5;
+    border-radius: 26px; /* The requested radius */
+    border-right: 1px solid transparent; /* Hides the line for a cleaner "floating" look */
+  }
+}
+
+/* --- VISUALS --- */
+.gp-image-container { position: absolute; inset: 0; }
+.gp-image {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 2.5s var(--gp-curve), filter 1.5s ease;
+  filter: brightness(0.8);
+}
+.gp-accordion-item:hover .gp-image { transform: scale(1.08); filter: brightness(1); }
+
+.gp-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 30%);
+  z-index: 1;
+}
+
+/* --- TYPOGRAPHY & FOOTER --- */
+.gp-card-footer {
+  position: absolute;
+  bottom: 0; left: 0; width: 100%;
+  padding: 50px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  box-sizing: border-box;
+}
+.gp-title.h3{
+   color: #FFFFFF !important;
+}
+.gp-text-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gp-title {
+  color: #fff;
+  margin: 0 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  line-height: 1.1;
+}
+
+.gp-description {
+  color: rgba(255,255,255,0.7);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.8s var(--gp-curve);
+  transition-delay: 0.2s;
+}
+
+.gp-accordion-item:hover .gp-description {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.gp-arrow-link {
+  color: #fff;
+  opacity: 0;
+  transform: translateX(-15px);
+  transition: opacity 0.8s ease, transform 1.2s var(--gp-curve);
+  padding-bottom: 5px;
+}
+
+.gp-accordion-item:hover .gp-arrow-link {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* --- MOBILE STYLES (ALWAYS CAROUSEL) --- */
+@media screen and (max-width: 768px) {
+  
+  /* Reset Desktop Flex Styles */
+  .gp-single-layout, .gp-dual-layout {
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    gap: 15px !important;
+  }
+  
+  .gp-accordion-container.gp-mobile-carousel {
+    display: flex;
+    flex-direction: row;
+    height: {{ section.settings.mobile_height }}vh;
+    padding: 0 12.5vw;
+    gap: 15px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-padding-left: 12.5vw;
+    scroll-padding-right: 12.5vw;
+  }
+  
+  .gp-accordion-container.gp-mobile-carousel::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .gp-accordion-container.gp-mobile-carousel .gp-accordion-item {
+    flex: 0 0 75vw !important; 
+    width: 75vw !important;
+    height: 100% !important;
+    border-radius: 20px;
+    scroll-snap-align: center;
+    border-right: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    
+    /* IMPORTANT: Mobile Transition */
+    transition: opacity 0.2s ease !important;
+    transform: scale(0.92);
+    opacity: 0.6;
+    filter: grayscale(0.5);
+  }
+
+  /* Shared Mobile Tweaks */
+  .gp-card-footer { padding: 30px; }
+  .gp-description { opacity: 1; transform: translateY(0); font-size: 0.75rem; }
+  .gp-arrow-link { opacity: 1; transform: translateX(0); }
+  .gp-title { font-size: 1rem !important; }
+}
+{% endstyle %}
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const initFluidCarousel = () => {
+    const container = document.querySelector('.section-{{ section.id }} .gp-mobile-carousel');
+    if (!container) return;
+
+    // Configuration
+    const MIN_SCALE = 0.92;
+    const MAX_SCALE = 1.0;
+    
+    const updateScales = () => {
+      const containerCenter = container.scrollLeft + (container.offsetWidth / 2);
+      const items = container.querySelectorAll('.gp-accordion-item');
+
+      items.forEach(item => {
+        const itemCenter = item.offsetLeft + (item.offsetWidth / 2);
+        const distance = Math.abs(containerCenter - itemCenter);
+        const range = window.innerWidth * 0.75; 
+
+        let distanceFactor = Math.min(distance / range, 1);
+
+        const currentScale = MAX_SCALE - (distanceFactor * (MAX_SCALE - MIN_SCALE));
+        const currentOpacity = 1 - (distanceFactor * 0.4);
+        const currentGrayscale = distanceFactor * 0.5;
+
+        item.style.transform = `scale(${currentScale})`;
+        item.style.opacity = currentOpacity;
+        item.style.filter = `grayscale(${currentGrayscale})`;
+        item.style.zIndex = distanceFactor < 0.1 ? 2 : 1; 
+      });
+    };
+
+    container.addEventListener('scroll', () => {
+      window.requestAnimationFrame(updateScales);
+    });
+
+    updateScales();
+    window.addEventListener('resize', updateScales);
+  };
+
+  initFluidCarousel();
+
+  if (window.Shopify && Shopify.designMode) {
+    document.addEventListener('shopify:section:load', initFluidCarousel);
+  }
+});
+</script>
+
+{% schema %}
+{
+  "name": "Horizontal Accordion",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "min": 40,
+      "max": 100,
+      "step": 5,
+      "unit": "vh",
+      "label": "Desktop Height",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "min": 30,
+      "max": 80,
+      "step": 5,
+      "unit": "vh",
+      "label": "Mobile Height",
+      "default": 55
+    },
+    {
+      "type": "range",
+      "id": "padding_v",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Vertical Padding",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Citric Acid" },
+        { "type": "text", "id": "description", "label": "Description", "default": "Gently Exfoliating" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Horizontal Accordion",
+      "blocks": [ { "type": "card" }, { "type": "card" } ]
+    }
+  ]
+}
+{% endschema %}

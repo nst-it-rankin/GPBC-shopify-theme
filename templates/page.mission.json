@@ -1,0 +1,112 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "blocks": {
+        "heading": {
+          "type": "text",
+          "name": "Title",
+          "settings": {
+            "text": "<h1>{{ closest.page.title }}</h1>",
+            "width": "100%",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "h2",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "color": "var(--color-foreground)",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "page-content": {
+          "type": "page-content",
+          "settings": {},
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "heading",
+        "page-content"
+      ],
+      "disabled": true,
+      "settings": {
+        "content_direction": "column",
+        "gap": 32,
+        "color_scheme": "",
+        "padding-block-start": 40,
+        "padding-block-end": 80
+      }
+    },
+    "gpbc_hero_fancy_wGaCGx": {
+      "type": "GPBC-hero-fancy",
+      "name": "Architectural Hero",
+      "settings": {
+        "video_url": "https://cdn.shopify.com/videos/c/o/v/7b7f6dac3d194283bfc1cf88dd4ebdbb.mp4",
+        "text_color": "#ffffff"
+      }
+    },
+    "gpbc_slideshow_blur_ppm4PY": {
+      "type": "GPBC-slideshow-blur",
+      "blocks": {
+        "image_block_QMNgNQ": {
+          "type": "image_block",
+          "settings": {
+            "image": "shopify://shop_images/MG_1087.jpg"
+          }
+        },
+        "image_block_fyj7W8": {
+          "type": "image_block",
+          "settings": {
+            "image": "shopify://shop_images/MG_0597.jpg"
+          }
+        },
+        "image_block_cpkVcE": {
+          "type": "image_block",
+          "settings": {
+            "image": "shopify://shop_images/MG_0541.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "image_block_QMNgNQ",
+        "image_block_fyj7W8",
+        "image_block_cpkVcE"
+      ],
+      "name": "Slideshow Blur",
+      "settings": {
+        "title": "FOUNDER",
+        "richtext": "<p>i bled for this and it was worth it.</p>",
+        "link_text": "Read Their Story",
+        "link_url": "",
+        "bg_color": "#000000",
+        "text_color": "#ffffff",
+        "autoplay_speed": 7
+      }
+    }
+  },
+  "order": [
+    "main",
+    "gpbc_hero_fancy_wGaCGx",
+    "gpbc_slideshow_blur_ppm4PY"
+  ]
+}

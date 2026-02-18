@@ -1,0 +1,56 @@
+{% assign ingred_id = block.id | replace: '-', '' | downcase %}
+
+<div class="ingred-container" id="ingred-wrap-{{ ingred_id }}" {{ block.shopify_attributes }}>
+  <div class="ingred-header">
+    <h3 class="ingred-title">{{ block.settings.title }}</h3>
+    <span style="font-size: 10px; letter-spacing: 3px; text-decoration: underline; cursor: pointer; text-transform: uppercase;">View All</span>
+  </div>
+
+  <div class="ingred-nav-arrow ingred-nav-prev" onclick="ingredScroll_{{ ingred_id }}('prev')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+  </div>
+  <div class="ingred-nav-arrow ingred-nav-next" onclick="ingredScroll_{{ ingred_id }}('next')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+  </div>
+
+  <div class="ingred-grid" id="ingred-grid-{{ ingred_id }}">
+    {% liquid
+      assign source_product = block.settings.product_ref | default: product
+      assign ingredients = source_product.metafields.custom[block.settings.metaobject_field_key].value
+    %}
+
+    {% for ingredient in ingredients %}
+      <a class="ingred-card" href="{{ ingredient.system.url | default: '#' }}">
+        <div class="ingred-img-wrapper">
+          <img src="{{ ingredient[block.settings.image_field_key] | image_url: width: 1000 }}" loading="lazy">
+        </div>
+        <div class="ingred-content">
+          <h3 style="margin:0; font-size: 1.5rem;">{{ ingredient[block.settings.name_field_key] }}</h3>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  (function() {
+    window.ingredScroll_{{ ingred_id }} = function(direction) {
+      const el = document.getElementById('ingred-grid-{{ ingred_id }}');
+      const move = el.clientWidth * 0.8;
+      el.scrollBy({ left: direction === 'next' ? move : -move, behavior: 'smooth' });
+    };
+    // })();
+</script>
+
+{% schema %}
+{
+  "name": "Ingredients Scroller",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Ingredients" },
+    { "type": "product", "id": "product_ref", "label": "Product Source", "info": "Leave empty to use current page product" },
+    { "type": "text", "id": "metaobject_field_key", "label": "Metafield Key", "default": "main_ingredients" },
+    { "type": "text", "id": "image_field_key", "label": "Image Field Key", "default": "stock_photo" },
+    { "type": "text", "id": "name_field_key", "label": "Name Field Key", "default": "ingredient_name" }
+  ]
+}
+{% endschema %}

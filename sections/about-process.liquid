@@ -1,0 +1,31 @@
+{% schema %}
+{
+  "name": "About Process",
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Process Step",
+      "settings": [
+        { "type": "text", "id": "step_title", "label": "Step Title" },
+        { "type": "textarea", "id": "step_description", "label": "Step Description" },
+        { "type": "image_picker", "id": "step_image", "label": "Step Image" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [ { "name": "About Process" } ]
+}
+{% endschema %}
+
+<link rel="stylesheet" href="{{ 'about-us-sections.css' | asset_url }}">
+<div class="about-process">
+  {% for block in section.blocks %}
+    <div class="process-step">
+      <h2>{{ block.settings.step_title }}</h2>
+      <p>{{ block.settings.step_description }}</p>
+      {% if block.settings.step_image != blank %}
+        <img src="{{ block.settings.step_image | img_url: '600x' }}" alt="Process Step">
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>

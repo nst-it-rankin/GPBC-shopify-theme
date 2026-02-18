@@ -1,0 +1,637 @@
+{% doc %}
+  @prompt
+    can i have something like the collection links but its for products that i choose., i ment like the links to the products are on the left and then when you hover over them the product picture comes up on the right but if you click on the link then it takes you to that product
+    , can i have no boarders and no price on the product link and when i hover over  a link the picture changes the spacing and things move around too much when the picture comes up
+    , can i have it look more like the collection list 
+    , no dividers, make product links bigger and all caps. you can add the price next to the product tile under the product image
+    , for mobile have the image be under the text and the fomatting now gets messed up when the price and title come up with the image. you can have the price aligned right under the image so that the product tile and the product price are on the same line
+    , so it seems that the spacing changes depending on text and then when the image pops up anyway that we can keep the spacing the same
+    
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-product-hover-links-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.gap }}px;
+    padding: {{ block.settings.padding }}px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .ai-product-links-list-{{ ai_gen_id }} {
+    flex: 1;
+    min-width: 300px;
+  }
+
+  .ai-product-link-item-{{ ai_gen_id }} {
+    display: block;
+    padding: {{ block.settings.link_padding }}px 0;
+    text-decoration: none;
+    color: {{ block.settings.link_text_color }};
+    transition: all 0.2s ease;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .ai-product-link-item-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.link_hover_text_color }};
+    padding-left: {{ block.settings.hover_indent }}px;
+  }
+
+  .ai-product-link-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.link_title_size }}px;
+    font-weight: {{ block.settings.link_font_weight }};
+    margin: 0;
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .ai-product-preview-{{ ai_gen_id }} {
+    flex: 1;
+    position: sticky;
+    top: 20px;
+    height: fit-content;
+    min-width: 400px;
+  }
+
+  .ai-product-preview-content-{{ ai_gen_id }} {
+    background-color: {{ block.settings.preview_background }};
+    height: {{ block.settings.preview_height }}px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ai-product-preview-image-wrapper-{{ ai_gen_id }} {
+    width: 100%;
+    height: {{ block.settings.image_height }}px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .ai-product-preview-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-product-preview-image-{{ ai_gen_id }}.active {
+    opacity: 1;
+  }
+
+  .ai-product-preview-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: #f8f8f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .ai-product-preview-placeholder-{{ ai_gen_id }} svg {
+    width: 60px;
+    height: 60px;
+    opacity: 0.2;
+  }
+
+  .ai-product-preview-info-{{ ai_gen_id }} {
+    padding: {{ block.settings.preview_padding }}px;
+    height: {{ block.settings.info_height }}px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ai-product-preview-info-{{ ai_gen_id }}.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .ai-product-preview-header-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    height: {{ block.settings.header_height }}px;
+  }
+
+  .ai-product-preview-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.preview_title_size }}px;
+    font-weight: 500;
+    color: {{ block.settings.preview_text_color }};
+    margin: 0;
+    line-height: 1.3;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex: 1;
+    margin-right: 16px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .ai-product-preview-price-{{ ai_gen_id }} {
+    font-size: {{ block.settings.preview_price_size }}px;
+    color: {{ block.settings.preview_text_color }};
+    margin: 0;
+    font-weight: 600;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .ai-product-preview-description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.preview_description_size }}px;
+    color: {{ block.settings.preview_text_color }};
+    line-height: 1.6;
+    margin: 0;
+    opacity: 0.8;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    height: calc({{ block.settings.info_height }}px - {{ block.settings.header_height }}px - 16px);
+  }
+
+  .ai-product-default-message-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: {{ block.settings.preview_text_color }};
+    opacity: 0.4;
+    font-size: {{ block.settings.preview_description_size }}px;
+    width: calc(100% - 40px);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  @media screen and (max-width: 1024px) {
+    .ai-product-hover-links-{{ ai_gen_id }} {
+      flex-direction: column;
+    }
+
+    .ai-product-preview-{{ ai_gen_id }} {
+      position: relative;
+      min-width: auto;
+      order: 1;
+    }
+
+    .ai-product-links-list-{{ ai_gen_id }} {
+      min-width: auto;
+      order: 0;
+    }
+
+    .ai-product-preview-content-{{ ai_gen_id }} {
+      height: {{ block.settings.preview_height | times: 0.8 }}px;
+    }
+
+    .ai-product-preview-image-wrapper-{{ ai_gen_id }} {
+      height: {{ block.settings.image_height | times: 0.8 }}px;
+    }
+
+    .ai-product-preview-info-{{ ai_gen_id }} {
+      height: {{ block.settings.info_height | times: 0.8 }}px;
+    }
+
+    .ai-product-preview-header-{{ ai_gen_id }} {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      height: auto;
+      margin-bottom: 12px;
+    }
+
+    .ai-product-preview-title-{{ ai_gen_id }} {
+      margin-right: 0;
+      -webkit-line-clamp: 3;
+    }
+
+    .ai-product-preview-description-{{ ai_gen_id }} {
+      height: calc({{ block.settings.info_height | times: 0.8 }}px - 80px);
+      -webkit-line-clamp: 3;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-product-hover-links-{{ ai_gen_id }} {
+      padding: {{ block.settings.padding | times: 0.75 }}px;
+      gap: {{ block.settings.gap | times: 0.75 }}px;
+    }
+
+    .ai-product-link-item-{{ ai_gen_id }}:hover {
+      padding-left: {{ block.settings.hover_indent | times: 0.5 }}px;
+    }
+
+    .ai-product-preview-content-{{ ai_gen_id }} {
+      height: {{ block.settings.preview_height | times: 0.6 }}px;
+    }
+
+    .ai-product-preview-image-wrapper-{{ ai_gen_id }} {
+      height: {{ block.settings.image_height | times: 0.6 }}px;
+    }
+
+    .ai-product-preview-info-{{ ai_gen_id }} {
+      padding: {{ block.settings.preview_padding | times: 0.75 }}px;
+      height: {{ block.settings.info_height | times: 0.6 }}px;
+    }
+
+    .ai-product-preview-description-{{ ai_gen_id }} {
+      height: calc({{ block.settings.info_height | times: 0.6 }}px - 60px);
+      -webkit-line-clamp: 2;
+    }
+  }
+{% endstyle %}
+
+<product-hover-links-{{ ai_gen_id }} class="ai-product-hover-links-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-product-links-list-{{ ai_gen_id }}">
+    {% for i in (1..8) %}
+      {% assign product_key = 'product_' | append: i %}
+      {% assign product = block.settings[product_key] %}
+      
+      {% if product != blank %}
+        <a 
+          href="{{ product.url }}" 
+          class="ai-product-link-item-{{ ai_gen_id }}"
+          data-product-id="{{ product.id }}"
+          data-product-title="{{ product.title | escape }}"
+          data-product-price="{{ product.price | money }}"
+          data-product-description="{{ product.description | strip_html | truncate: 200 | escape }}"
+          {% if product.featured_image %}
+            data-product-image="{{ product.featured_image | image_url: width: 600 }}"
+            data-product-image-alt="{{ product.featured_image.alt | escape }}"
+          {% endif %}
+        >
+          <div class="ai-product-link-title-{{ ai_gen_id }}">{{ product.title }}</div>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="ai-product-preview-{{ ai_gen_id }}">
+    <div class="ai-product-preview-content-{{ ai_gen_id }}" id="ai-product-preview-content-{{ ai_gen_id }}">
+      <div class="ai-product-preview-image-wrapper-{{ ai_gen_id }}">
+        <div class="ai-product-preview-placeholder-{{ ai_gen_id }}">
+          {{ 'product-1' | placeholder_svg_tag }}
+        </div>
+      </div>
+      <div class="ai-product-preview-info-{{ ai_gen_id }}" id="ai-product-preview-info-{{ ai_gen_id }}">
+      </div>
+      <div class="ai-product-default-message-{{ ai_gen_id }}" id="ai-product-default-message-{{ ai_gen_id }}">
+        {{ block.settings.default_message }}
+      </div>
+    </div>
+  </div>
+</product-hover-links-{{ ai_gen_id }}>
+
+<script>
+(function() {
+  class ProductHoverLinks{{ ai_gen_id }} extends HTMLElement {
+    constructor() {
+      super();
+      this.previewContent = this.querySelector('#ai-product-preview-content-{{ ai_gen_id }}');
+      this.previewInfo = this.querySelector('#ai-product-preview-info-{{ ai_gen_id }}');
+      this.defaultMessage = this.querySelector('#ai-product-default-message-{{ ai_gen_id }}');
+      this.imageWrapper = this.querySelector('.ai-product-preview-image-wrapper-{{ ai_gen_id }}');
+      this.productLinks = this.querySelectorAll('.ai-product-link-item-{{ ai_gen_id }}');
+      this.currentImage = null;
+    }
+
+    connectedCallback() {
+      this.setupEventListeners();
+    }
+
+    setupEventListeners() {
+      this.productLinks.forEach(link => {
+        link.addEventListener('mouseenter', (e) => {
+          this.showProductPreview(e.currentTarget);
+        });
+
+        link.addEventListener('mouseleave', () => {
+          this.hideProductPreview();
+        });
+      });
+    }
+
+    showProductPreview(linkElement) {
+      const productTitle = linkElement.dataset.productTitle;
+      const productPrice = linkElement.dataset.productPrice;
+      const productDescription = linkElement.dataset.productDescription;
+      const productImage = linkElement.dataset.productImage;
+      const productImageAlt = linkElement.dataset.productImageAlt;
+
+      this.defaultMessage.style.display = 'none';
+
+      if (productImage) {
+        if (this.currentImage) {
+          this.currentImage.classList.remove('active');
+        }
+
+        let imageElement = this.imageWrapper.querySelector(`img[src="${productImage}"]`);
+        
+        if (!imageElement) {
+          imageElement = document.createElement('img');
+          imageElement.src = productImage;
+          imageElement.alt = productImageAlt || '';
+          imageElement.className = 'ai-product-preview-image-{{ ai_gen_id }}';
+          imageElement.loading = 'lazy';
+          this.imageWrapper.appendChild(imageElement);
+        }
+
+        setTimeout(() => {
+          imageElement.classList.add('active');
+          this.currentImage = imageElement;
+        }, 50);
+      }
+
+      this.previewInfo.innerHTML = `
+        <div class="ai-product-preview-header-{{ ai_gen_id }}">
+          <h3 class="ai-product-preview-title-{{ ai_gen_id }}">${productTitle}</h3>
+          ${productPrice ? `<div class="ai-product-preview-price-{{ ai_gen_id }}">${productPrice}</div>` : ''}
+        </div>
+        ${productDescription ? `<p class="ai-product-preview-description-{{ ai_gen_id }}">${productDescription}</p>` : ''}
+      `;
+
+      this.previewInfo.classList.add('active');
+    }
+
+    hideProductPreview() {
+      this.previewInfo.classList.remove('active');
+      if (this.currentImage) {
+        this.currentImage.classList.remove('active');
+      }
+
+      setTimeout(() => {
+        if (!this.previewInfo.classList.contains('active')) {
+          this.defaultMessage.style.display = 'block';
+          this.previewInfo.innerHTML = '';
+        }
+      }, 300);
+    }
+  }
+
+  customElements.define('product-hover-links-{{ ai_gen_id }}', ProductHoverLinks{{ ai_gen_id }});
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Product Hover Links",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 20,
+      "max": 80,
+      "step": 10,
+      "unit": "px",
+      "label": "Gap between sections",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Section padding",
+      "default": 20
+    },
+    {
+      "type": "text",
+      "id": "default_message",
+      "label": "Default preview message",
+      "default": "Hover over a product to see preview"
+    },
+    {
+      "type": "header",
+      "content": "Preview Dimensions"
+    },
+    {
+      "type": "range",
+      "id": "preview_height",
+      "min": 400,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "label": "Total preview height",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "min": 200,
+      "max": 500,
+      "step": 20,
+      "unit": "px",
+      "label": "Image height",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "info_height",
+      "min": 100,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Info section height",
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "header_height",
+      "min": 40,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Header height",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Product Links Style"
+    },
+    {
+      "type": "range",
+      "id": "link_padding",
+      "min": 12,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Link padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "hover_indent",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Hover indent",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "link_title_size",
+      "min": 18,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "label": "Link title size",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "link_font_weight",
+      "label": "Link font weight",
+      "options": [
+        {"value": "300", "label": "Light"},
+        {"value": "400", "label": "Normal"},
+        {"value": "500", "label": "Medium"},
+        {"value": "600", "label": "Semi Bold"},
+        {"value": "700", "label": "Bold"}
+      ],
+      "default": "500"
+    },
+    {
+      "type": "color",
+      "id": "link_text_color",
+      "label": "Link text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "link_hover_text_color",
+      "label": "Link hover text color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Preview Section"
+    },
+    {
+      "type": "range",
+      "id": "preview_padding",
+      "min": 16,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Preview padding",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "preview_title_size",
+      "min": 18,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Preview title size",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "preview_price_size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Preview price size",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "preview_description_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Preview description size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "preview_background",
+      "label": "Preview background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "preview_text_color",
+      "label": "Preview text color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "product",
+      "id": "product_1",
+      "label": "Product 1"
+    },
+    {
+      "type": "product",
+      "id": "product_2",
+      "label": "Product 2"
+    },
+    {
+      "type": "product",
+      "id": "product_3",
+      "label": "Product 3"
+    },
+    {
+      "type": "product",
+      "id": "product_4",
+      "label": "Product 4"
+    },
+    {
+      "type": "product",
+      "id": "product_5",
+      "label": "Product 5"
+    },
+    {
+      "type": "product",
+      "id": "product_6",
+      "label": "Product 6"
+    },
+    {
+      "type": "product",
+      "id": "product_7",
+      "label": "Product 7"
+    },
+    {
+      "type": "product",
+      "id": "product_8",
+      "label": "Product 8"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Hover Links"
+    }
+  ]
+}
+{% endschema %}

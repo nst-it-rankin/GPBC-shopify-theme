@@ -1,0 +1,481 @@
+{% comment %}
+  GPBC About Links Scroller
+  Horizontal card scroller for key About destinations
+{% endcomment %}
+
+<style>
+  .gpbc-about-links-{{ section.id }} {
+    background-color: {{ section.settings.bg_color }};
+    padding: 80px 0 40px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .gpbc-about-links__header {
+    max-width: 1600px;
+    margin: 0 auto 30px;
+    padding: 0 4vw;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .gpbc-about-links__title-group {
+    max-width: 900px;
+  }
+
+  .gpbc-about-links__label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: {{ section.settings.accent_color }};
+    margin-bottom: 12px;
+  }
+
+  .gpbc-about-links__heading {
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.1;
+    color: {{ section.settings.text_color }};
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+  }
+
+  .gpbc-about-links__intro {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: {{ section.settings.text_color }};
+    opacity: 0.8;
+    margin: 0;
+  }
+
+  .gpbc-about-links__view-all {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: {{ section.settings.text_color }};
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .gpbc-about-links__view-all:hover {
+    opacity: 1;
+  }
+
+  .gpbc-about-links__scroller-wrap {
+    position: relative;
+  }
+
+  .gpbc-about-links__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(0, 0, 0, 0.25);
+    color: #fff;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: background 0.3s ease, transform 0.1s linear;
+  }
+
+  .gpbc-about-links__nav:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .gpbc-about-links__nav--prev { left: 10px; }
+  .gpbc-about-links__nav--next { right: 10px; }
+
+  .gpbc-about-links__scroller {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 20px 4vw 40px;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .gpbc-about-links__scroller::-webkit-scrollbar { display: none; }
+
+  .gpbc-about-links__card {
+    flex: 0 0 280px;
+    height: 420px;
+    border-radius: 28px;
+    overflow: hidden;
+    position: relative;
+    background: #000;
+    scroll-snap-align: start;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (min-width: 750px) {
+    .gpbc-about-links__card {
+      flex: 0 0 420px;
+      height: 560px;
+    }
+  }
+
+  .gpbc-about-links__card:hover {
+    transform: translateY(-6px);
+  }
+
+  .gpbc-about-links__image {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .gpbc-about-links__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gpbc-about-links__card:hover .gpbc-about-links__image img {
+    transform: scale(1.04);
+  }
+
+  .gpbc-about-links__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 0.55) 100%
+    );
+  }
+
+  .gpbc-about-links__content {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    padding: 28px;
+    z-index: 3;
+    color: #fff;
+  }
+
+  .gpbc-about-links__tag {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    opacity: 0.7;
+    margin-bottom: 12px;
+  }
+
+  .gpbc-about-links__title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .gpbc-about-links__title {
+    font-size: 1.5rem;
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .gpbc-about-links__arrow {
+    width: 22px;
+    height: 22px;
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gpbc-about-links__desc {
+    font-size: 1rem;
+    line-height: 1.5;
+    margin-top: 12px;
+    opacity: 0.8;
+    max-width: 90%;
+  }
+
+  @media (min-width: 750px) {
+    .gpbc-about-links__card:hover .gpbc-about-links__arrow {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .gpbc-about-links__scrollbar {
+    padding: 0 4vw 10px;
+  }
+
+  .gpbc-about-links__track {
+    width: 100%;
+    max-width: 500px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.12);
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .gpbc-about-links__thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: #fff;
+    width: 20%;
+    transform: translateX(0);
+  }
+
+  @media (max-width: 768px) {
+    .gpbc-about-links__header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .gpbc-about-links__nav {
+      display: none;
+    }
+
+    .gpbc-about-links__content {
+      padding: 22px;
+    }
+
+    .gpbc-about-links__title {
+      font-size: 1.3rem;
+    }
+
+    .gpbc-about-links__desc {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+
+<section class="gpbc-about-links-{{ section.id }}">
+  <div class="gpbc-about-links__header">
+    <div class="gpbc-about-links__title-group">
+      {% if section.settings.label != blank %}
+        <div class="gpbc-about-links__label">{{ section.settings.label }}</div>
+      {% endif %}
+      {% if section.settings.heading != blank %}
+        <h2 class="gpbc-about-links__heading">{{ section.settings.heading }}</h2>
+      {% endif %}
+      {% if section.settings.intro_text != blank %}
+        <p class="gpbc-about-links__intro">{{ section.settings.intro_text }}</p>
+      {% endif %}
+    </div>
+
+    {% if section.settings.view_all_text != blank and section.settings.view_all_link != blank %}
+      <a class="gpbc-about-links__view-all" href="{{ section.settings.view_all_link }}">
+        {{ section.settings.view_all_text }}
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="gpbc-about-links__scroller-wrap">
+    <button class="gpbc-about-links__nav gpbc-about-links__nav--prev" type="button" aria-label="Scroll previous" data-direction="prev">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="gpbc-about-links__nav gpbc-about-links__nav--next" type="button" aria-label="Scroll next" data-direction="next">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+
+    <div class="gpbc-about-links__scroller" id="gpbc-links-scroller-{{ section.id }}">
+      {% for block in section.blocks %}
+        <a class="gpbc-about-links__card" href="{{ block.settings.link }}" {{ block.shopify_attributes }}>
+          <div class="gpbc-about-links__image">
+            {% if block.settings.image != blank %}
+              <img src="{{ block.settings.image | image_url: width: 1200 }}" alt="{{ block.settings.title }}" loading="lazy">
+            {% else %}
+              {{ 'image' | placeholder_svg_tag }}
+            {% endif %}
+          </div>
+          <div class="gpbc-about-links__overlay"></div>
+          <div class="gpbc-about-links__content">
+            {% if block.settings.tag != blank %}
+              <div class="gpbc-about-links__tag">{{ block.settings.tag }}</div>
+            {% endif %}
+            <div class="gpbc-about-links__title-row">
+              <h3 class="gpbc-about-links__title">{{ block.settings.title }}</h3>
+              <svg class="gpbc-about-links__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </div>
+            {% if block.settings.description != blank %}
+              <div class="gpbc-about-links__desc">{{ block.settings.description }}</div>
+            {% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="gpbc-about-links__scrollbar">
+    <div class="gpbc-about-links__track">
+      <div class="gpbc-about-links__thumb" id="gpbc-links-thumb-{{ section.id }}"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function() {
+    const scroller = document.getElementById('gpbc-links-scroller-{{ section.id }}');
+    const thumb = document.getElementById('gpbc-links-thumb-{{ section.id }}');
+    const section = document.querySelector('.gpbc-about-links-{{ section.id }}');
+
+    if (!scroller || !thumb || !section) return;
+
+    function updateScrollbar() {
+      const ratio = scroller.clientWidth / scroller.scrollWidth;
+      const thumbWidth = Math.max(0.15, ratio) * 100;
+      thumb.style.width = thumbWidth + '%';
+
+      const scrollPercent = scroller.scrollLeft / (scroller.scrollWidth - scroller.clientWidth);
+      const translateX = scrollPercent * (thumb.parentElement.clientWidth - thumb.clientWidth);
+      thumb.style.transform = `translateX(${translateX || 0}px)`;
+    }
+
+    section.querySelectorAll('.gpbc-about-links__nav').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const direction = btn.dataset.direction;
+        const scrollAmount = scroller.clientWidth * 0.8;
+        scroller.scrollBy({ left: direction === 'next' ? scrollAmount : -scrollAmount, behavior: 'smooth' });
+      });
+    });
+
+    scroller.addEventListener('scroll', updateScrollbar);
+    window.addEventListener('resize', updateScrollbar);
+    window.addEventListener('load', updateScrollbar);
+    document.addEventListener('shopify:section:load', updateScrollbar);
+
+    updateScrollbar();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "GPBC About Links Scroller",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Section Label",
+      "default": "Explore More"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Go Deeper"
+    },
+    {
+      "type": "textarea",
+      "id": "intro_text",
+      "label": "Intro Text",
+      "default": "Learn about the rituals and ingredients that make every GPBC product a sanctuary."
+    },
+    {
+      "type": "text",
+      "id": "view_all_text",
+      "label": "View All Text",
+      "default": "View All"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View All Link"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#0a0a0a"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color",
+      "default": "#a88b7d"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link_card",
+      "name": "Link Card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "tag",
+          "label": "Tag",
+          "default": "Ritual"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Our Process"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Discover the slow, intentional ritual behind every batch we create."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "GPBC About Links Scroller",
+      "blocks": [
+        {
+          "type": "link_card",
+          "settings": {
+            "tag": "Process",
+            "title": "Our Process",
+            "description": "The quiet, careful ritual behind every GPBC formula."
+          }
+        },
+        {
+          "type": "link_card",
+          "settings": {
+            "tag": "Ingredients",
+            "title": "Our Ingredients",
+            "description": "Meet the botanicals and minerals we choose for radical softness."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

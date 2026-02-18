@@ -1,0 +1,20 @@
+{% schema %}
+{
+  "name": "About Hero & Mission",
+  "settings": [
+    { "type": "text", "id": "hero_title", "label": "Hero Title", "default": "About Us" },
+    { "type": "textarea", "id": "mission_statement", "label": "Mission Statement", "default": "Our mission is..." },
+    { "type": "image_picker", "id": "hero_image", "label": "Hero Image" }
+  ],
+  "presets": [ { "name": "About Hero & Mission" } ]
+}
+{% endschema %}
+
+<link rel="stylesheet" href="{{ 'about-us-sections.css' | asset_url }}">
+<div class="about-hero-mission">
+  <h1>{{ section.settings.hero_title }}</h1>
+  <div class="mission-statement">{{ section.settings.mission_statement }}</div>
+  {% if section.settings.hero_image != blank %}
+    <img src="{{ section.settings.hero_image | img_url: '800x' }}" alt="About Us Hero">
+  {% endif %}
+</div>

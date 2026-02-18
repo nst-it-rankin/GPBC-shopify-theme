@@ -1,0 +1,20 @@
+{% schema %}
+{
+  "name": "About Founder Story",
+  "settings": [
+    { "type": "text", "id": "founder_title", "label": "Founder Title", "default": "Our Founder" },
+    { "type": "textarea", "id": "founder_story", "label": "Founder Story" },
+    { "type": "image_picker", "id": "founder_image", "label": "Founder Image" }
+  ],
+  "presets": [ { "name": "About Founder Story" } ]
+}
+{% endschema %}
+
+<link rel="stylesheet" href="{{ 'about-us-sections.css' | asset_url }}">
+<div class="about-founder-story">
+  <h2>{{ section.settings.founder_title }}</h2>
+  <p>{{ section.settings.founder_story }}</p>
+  {% if section.settings.founder_image != blank %}
+    <img src="{{ section.settings.founder_image | img_url: '400x' }}" alt="Founder">
+  {% endif %}
+</div>

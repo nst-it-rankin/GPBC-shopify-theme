@@ -1,0 +1,288 @@
+{%- style -%}
+  .editorial-hero-{{ section.id }} {
+    --bg-color: {{ section.settings.bg_color }};
+    --text-color: {{ section.settings.text_color }};
+    position: relative;
+    /* Forces content to start mostly below the fold */
+    min-height: 140vh; 
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    overflow: hidden;
+    padding: 100px 6%;
+  }
+
+  /* Fixed background image setup */
+  .editorial-hero__bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: 1;
+    object-fit: cover;
+  }
+
+  /* Gradient overlay to blend image into background color */
+  .editorial-hero__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: 2;
+    background: linear-gradient(
+      to bottom, 
+      transparent 0%, 
+      transparent 40%, 
+      var(--bg-color) 100%
+    );
+  }
+
+  .editorial-hero__content {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 80px;
+    align-items: end;
+  }
+
+  .editorial-hero__title {
+    font-family: var(--font-heading-family);
+    font-style: var(--font-heading-style);
+    font-weight: var(--font-heading-weight);
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    line-height: 0.9;
+    margin: 0 0 50px 0;
+    letter-spacing: -0.02em;
+    text-transform: none;
+  }
+
+  /* Table and Description Styles */
+  .editorial-hero__table-container { width: 100%; margin-top: -1px; }
+  .editorial-hero__row {
+    display: flex;
+    justify-content: space-between;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--text-color);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .editorial-hero__column .editorial-hero__table-container:first-of-type .editorial-hero__row { 
+    border-top: 1px solid var(--text-color); 
+  }
+  .editorial-hero__desc-wrapper { margin-bottom: 40px; max-width: 480px; }
+  .editorial-hero__label { 
+    display: block; 
+    font-size: 0.75rem; 
+    text-transform: uppercase; 
+    border-top: 1px solid var(--text-color); 
+    padding-top: 10px; 
+    margin-bottom: 15px; 
+    letter-spacing: 0.05em; 
+  }
+  .editorial-hero__text { font-size: 1.1rem; line-height: 1.6; }
+
+  /* Animation Classes */
+  .reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 1s cubic-bezier(0.215, 0.61, 0.355, 1);
+    will-change: transform, opacity;
+  }
+
+  .reveal-on-scroll.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .delay-1 { transition-delay: 0.1s; }
+  .delay-2 { transition-delay: 0.2s; }
+  .delay-3 { transition-delay: 0.3s; }
+
+  @media (max-width: 768px) {
+    .editorial-hero-{{ section.id }} {
+      min-height: 120vh;
+      padding: 60px 20px;
+    }
+    .editorial-hero__bg, .editorial-hero__overlay {
+      height: 70vh;
+    }
+    .editorial-hero__content {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .editorial-hero__title {
+      font-size: 2.8rem;
+    }
+  }
+{%- endstyle -%}
+
+<section class="editorial-hero-{{ section.id }}">
+  {% if section.settings.image %}
+    {{ section.settings.image | image_url: width: 2500 | image_tag: class: 'editorial-hero__bg' }}
+  {% endif %}
+  
+  <div class="editorial-hero__overlay"></div>
+
+  <div class="editorial-hero__content">
+    
+    <div class="editorial-hero__column editorial-hero__left">
+      <h1 class="editorial-hero__title reveal-on-scroll">
+        {{ section.settings.title }}
+      </h1>
+      
+      {% for block in section.blocks %}
+        {% if block.settings.column_side == 'left' %}
+          <div class="reveal-on-scroll delay-{{ forloop.index | at_most: 3 }}">
+            {% if block.type == 'inventory_row' %}
+              <div class="editorial-hero__table-container" {{ block.shopify_attributes }}>
+                <div class="editorial-hero__row">
+                  <span>{{ block.settings.label }}</span>
+                  <span>{{ block.settings.value }}</span>
+                </div>
+              </div>
+            {% elsif block.type == 'description' %}
+              <div class="editorial-hero__desc-wrapper" {{ block.shopify_attributes }}>
+                {% if block.settings.sub_label != blank %}
+                  <span class="editorial-hero__label">{{ block.settings.sub_label }}</span>
+                {% endif %}
+                <div class="editorial-hero__text">{{ block.settings.text }}</div>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="editorial-hero__column editorial-hero__right">
+      {% for block in section.blocks %}
+        {% if block.settings.column_side == 'right' %}
+          <div class="reveal-on-scroll delay-{{ forloop.index | at_most: 3 }}">
+            {% if block.type == 'inventory_row' %}
+              <div class="editorial-hero__table-container" {{ block.shopify_attributes }}>
+                <div class="editorial-hero__row">
+                  <span>{{ block.settings.label }}</span>
+                  <span>{{ block.settings.value }}</span>
+                </div>
+              </div>
+            {% elsif block.type == 'description' %}
+              <div class="editorial-hero__desc-wrapper" {{ block.shopify_attributes }}>
+                {% if block.settings.sub_label != blank %}
+                  <span class="editorial-hero__label">{{ block.settings.sub_label }}</span>
+                {% endif %}
+                <div class="editorial-hero__text">{{ block.settings.text }}</div>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const observerOptions = {
+      root: null,
+      threshold: 0.1,
+      rootMargin: "0px 0px -50px 0px" // Triggers slightly before the element hits the view
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Editorial Hero",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background Image"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Copenhagen Garden"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section Background Color",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "inventory_row",
+      "name": "Inventory Row",
+      "settings": [
+        {
+          "type": "select",
+          "id": "column_side",
+          "label": "Column Side",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "left"
+        },
+        { "type": "text", "id": "label", "label": "Label", "default": "Danish plants" },
+        { "type": "text", "id": "value", "label": "Value", "default": "600 species" }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Description Block",
+      "settings": [
+        {
+          "type": "select",
+          "id": "column_side",
+          "label": "Column Side",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "right"
+        },
+        { "type": "text", "id": "sub_label", "label": "Small Sub-label", "default": "General Information" },
+        { "type": "richtext", "id": "text", "label": "Description Text", "default": "<p>Add your storytelling text here.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Editorial Hero",
+      "blocks": [
+        { "type": "inventory_row" },
+        { "type": "description" }
+      ]
+    }
+  ]
+}
+{% endschema %}

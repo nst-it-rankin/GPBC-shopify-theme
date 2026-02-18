@@ -1,0 +1,24 @@
+{% liquid
+  assign image_key = section.settings.image_field_key
+  assign name_key = section.settings.name_field_key
+  assign description_key = section.settings.description_field_key
+  assign image = ingredient[image_key]
+  assign name = ingredient[name_key]
+  assign description = ingredient[description_key]
+  assign link = ingredient.system.url | default: '#'
+%}
+
+<a class="ibt-card-{{ section_id }}" href="{{ link }}">
+  {% if image %}
+    <img src="{{ image | image_url: width: 1200 }}" alt="{{ name }}" loading="lazy">
+  {% else %}
+    {{ 'image' | placeholder_svg_tag }}
+  {% endif %}
+  <div class="ibt-card-overlay-{{ section_id }}"></div>
+  <div class="ibt-card-content-{{ section_id }}">
+    <h3 class="ibt-card-name-{{ section_id }}">{{ name }}</h3>
+    {% if description != blank %}
+      <div class="ibt-card-desc-{{ section_id }}">{{ description }}</div>
+    {% endif %}
+  </div>
+</a>

@@ -1,0 +1,410 @@
+{% comment %}
+  Andrew's Log:
+  - Added "Cursed Elegant" motion.
+  - The card now drifts upward like a ghost in a suit.
+  - The background image expands slightly when you hover, because we like depth.
+{% endcomment %}
+
+<style>
+  /* --- 1. THE OUTER RIM (The White Space) --- */
+  .telepathic-outer-rim {
+    width: 100%;
+    padding: {{ section.settings.outer_padding }}px; 
+    box-sizing: border-box;
+    background-color: {{ section.settings.outer_bg_color }};
+  }
+
+  /* --- 2. THE STAGE (The Rounded Image Container) --- */
+  .telepathic-stage-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    height: 90vh; 
+    min-height: 600px;
+    border-radius: {{ section.settings.inset_radius }}px;
+    overflow: hidden; 
+    
+    background-image: url('{{ section.settings.image | img_url: '2000x' }}');
+    background-size: cover; /* Fill the stage area for a true background image */
+    background-position: center;
+    background-repeat: no-repeat;
+    transition: background-size 1.2s cubic-bezier(0.16, 1, 0.3, 1); /* Elegant zoom */
+
+    display: flex;
+    padding: 3vw; 
+    box-sizing: border-box;
+    justify-content: {{ section.settings.desktop_position_x }};
+    align-items: {{ section.settings.desktop_position_y }};
+  }
+
+  /* --- 3. THE CARD (The Glass Box) --- */
+  .telepathic-card {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    text-align: left; 
+    align-items: flex-start;
+    justify-content: {{ section.settings.content_vertical_align }};
+    width: 450px;
+    padding: 60px 50px;
+    
+    {% if section.settings.desktop_height_mode == 'fit' %}
+      height: auto; 
+    {% else %}
+      height: 100%;
+    {% endif %}
+
+    background: {{ section.settings.card_color }};
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 60px; 
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: {{ section.settings.text_color }};
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+
+    /* Animation Initial State */
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Revealed State Triggered by JS */
+  .telepathic-stage-{{ section.id }}.is-visible .telepathic-card {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Staggered text arrivals */
+  .telepathic-card h2, 
+  .telepathic-text, 
+  .telepathic-btn {
+    opacity: 0;
+    transform: translateY(15px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .is-visible .telepathic-card h2 { transition-delay: 0.3s; opacity: 1; transform: translateY(0); }
+  .is-visible .telepathic-text { transition-delay: 0.5s; opacity: 1; transform: translateY(0); }
+  .is-visible .telepathic-btn  { transition-delay: 0.7s; opacity: 1; transform: translateY(0); }
+
+  /* --- TYPOGRAPHY --- */
+  .telepathic-card h2 {
+    font-family: var(--font-heading-family);
+    font-weight: var(--font-heading-weight);
+    font-size: 3.5rem;
+    line-height: 1.1;
+    margin-bottom: 25px;
+    color: currentColor;
+  }
+
+  .telepathic-text {
+    font-family: var(--font-body-family);
+    font-size: 1.1rem;
+    line-height: 1.5;
+    margin-bottom: 30px;
+    opacity: 0.9;
+    max-width: 90%;
+    color: currentColor;
+  }
+
+  /* --- BUTTON --- */
+  .telepathic-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: {{ section.settings.text_color }};
+    color: {{ section.settings.button_text_color }}; 
+    text-decoration: none;
+    padding: 15px 30px;
+    border-radius: 50px;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    transition: 0.3s ease;
+  }
+
+  .telepathic-btn:hover {
+    opacity: 0.8;
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  /* --- 4. MOBILE OVERRIDES --- */
+  @media (max-width: 768px) {
+    .telepathic-outer-rim {
+      padding: 10px;
+      max-width: 100vw;
+      box-sizing: border-box;
+    }
+    .telepathic-stage-{{ section.id }} {
+      border-radius: 18px;
+      padding: 8px;
+      max-width: 98vw;
+      margin: 0 auto;
+      background-size: cover;
+      height: 80vh;
+      min-height: 80vh;
+      display: flex;
+      justify-content: center;
+      align-items: {{ section.settings.mobile_position_y }};
+    }
+    .telepathic-card {
+      width: 100%;
+      max-width: 98vw;
+      border-radius: 18px;
+      padding: 24px 10px;
+      min-width: 0;
+      box-sizing: border-box;
+      {% assign mobile_mode = section.settings.mobile_height_mode | default: 'fit' %}
+      {% if mobile_mode == 'fit' or mobile_mode == blank %}
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        display: block;
+      {% elsif mobile_mode == 'half' %}
+        height: 50vh;
+        min-height: 50vh;
+        display: flex;
+        flex-direction: column;
+        justify-content:
+          {% case section.settings.mobile_position_y %}
+            {% when 'flex-start' %} flex-start;
+            {% when 'center' %} center;
+            {% when 'flex-end' %} flex-end;
+            {% else %} flex-start;
+          {% endcase %}
+      {% elsif mobile_mode == 'tall' %}
+        height: 100%;
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content:
+          {% case section.settings.mobile_position_y %}
+            {% when 'flex-start' %} flex-start;
+            {% when 'center' %} center;
+            {% when 'flex-end' %} flex-end;
+            {% else %} flex-start;
+          {% endcase %}
+      {% else %}
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        display: block;
+      {% endif %}
+    }
+  }
+</style>
+
+<div class="telepathic-outer-rim">
+  <div class="telepathic-stage-{{ section.id }} js-telepathic-trigger">
+    <div class="telepathic-card">
+      <h2>{{ section.settings.heading }}</h2>
+      <div class="telepathic-text">
+        {{ section.settings.subtext }}
+      </div>
+      {% if section.settings.button_link != blank %}
+        <a href="{{ section.settings.button_link }}" class="telepathic-btn">
+          {{ section.settings.button_label }} 
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-left:8px;"><path d="M1 7H13M13 7L7 1M13 7L7 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const observerOptions = { threshold: 0.2 };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          // // The wizard only needs to see it once to cast the spell
+          observer.unobserve(entry.target); 
+        }
+      });
+    }, observerOptions);
+
+    const target = document.querySelector('.telepathic-stage-{{ section.id }}');
+    if (target) observer.observe(target);
+    
+    console.log("🐸 Debug: Scroll observer activated. Don't blink.");
+  })();
+</script>
+{% schema %}
+{
+  "name": "Telepathic Matrix",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Inset Settings"
+    },
+    {
+      "type": "range",
+      "id": "outer_padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Outer Padding",
+      "default": 40,
+      "info": "How much space around the image? (Generous = 40+)"
+    },
+    {
+      "type": "range",
+      "id": "inset_radius",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Border Radius",
+      "default": 40,
+      "info": "Curve of the main image corners."
+    },
+    {
+      "type": "color",
+      "id": "outer_bg_color",
+      "label": "Outer Background Color",
+      "default": "#101010",
+      "info": "Color of the space outside the image."
+    },
+    {
+      "type": "header",
+      "content": "Desktop Layout"
+    },
+    {
+      "type": "select",
+      "id": "desktop_height_mode",
+      "label": "Card Height",
+      "options": [
+        { "value": "full", "label": "Full Height" },
+        { "value": "fit", "label": "Hug Content" }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "select",
+      "id": "desktop_position_x",
+      "label": "Card Horizontal",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Right" }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "select",
+      "id": "desktop_position_y",
+      "label": "Card Vertical",
+      "info": "Only applies when 'Card Height' is Fit Content.",
+      "options": [
+        { "value": "flex-start", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Content Alignment"
+    },
+    {
+      "type": "select",
+      "id": "content_vertical_align",
+      "label": "Text Vertical Position",
+      "options": [
+        { "value": "flex-start", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Mobile Layout"
+    },
+    {
+      "type": "select",
+      "id": "mobile_height_mode",
+      "label": "Mobile Card Height",
+      "options": [
+        { "value": "fit", "label": "Hug Content" },
+        { "value": "half", "label": "Half Screen" },
+        { "value": "tall", "label": "Full Stage" }
+      ],
+      "default": "fit"
+    },
+    {
+      "type": "select",
+      "id": "mobile_position_y",
+      "label": "Mobile Vertical Position",
+      "options": [
+        { "value": "flex-start", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Bottom" }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "header",
+      "content": "Design"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background Image"
+    },
+    {
+      "type": "color_background",
+      "id": "card_color",
+      "label": "Card Background",
+      "default": "linear-gradient(180deg, rgba(80, 50, 40, 0.75) 0%, rgba(40, 20, 15, 0.9) 100%)"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Find <em>what’s on</em><br>your mind."
+    },
+    {
+      "type": "richtext",
+      "id": "subtext",
+      "label": "Subtext",
+      "default": "<p>Orchid's advanced intuitive chord generator.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "LEARN MORE"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Telepathic Matrix"
+    }
+  ]
+}
+{% endschema %}
+
+<script>
+  console.log("🐸 Debug: The section is now floating in void space. Very inset. Very demure.");
+</script>

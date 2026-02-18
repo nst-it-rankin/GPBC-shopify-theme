@@ -1,0 +1,27 @@
+{% comment %}
+  Andrew's Note: 
+  This section is INVISIBLE. 
+  It exists solely to be a destination for your links.
+{% endcomment %}
+
+<div id="{{ section.settings.anchor_id }}" style="position: relative; top: -100px; visibility: hidden;"></div>
+
+{% schema %}
+{
+  "name": "⚓ Anchor Point",
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "Anchor ID Name",
+      "default": "section-1",
+      "info": "No spaces! Use dashes. Example: about-us"
+    }
+  ],
+  "presets": [
+    {
+      "name": "⚓ Anchor Point"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,190 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "gpbc_about_hero": {
+      "type": "GPBC-about-hero",
+      "settings": {
+        "eyebrow": "Our Story",
+        "heading": "The World is Loud.",
+        "subheading": "Your Bath Shouldn't Be.",
+        "body_text": "We design for the moments between the chaos. Each product is crafted with radical softness for the tired, creating sanctuary in your daily ritual.",
+        "cta_text": "DISCOVER OUR PROCESS",
+        "cta_link": "",
+        "blur_amount": 8,
+        "bg_color": "#0a0a0a",
+        "text_color": "#ffffff",
+        "text_align": "center",
+        "show_scroll_indicator": true
+      }
+    },
+    "gpbc_about_story": {
+      "type": "GPBC-about-story",
+      "settings": {
+        "label": "Our Beginning",
+        "heading": "Born from Necessity",
+        "text_1": "In 2019, I found myself burnt out. The world demanded constant availability, and my body was paying the price.",
+        "text_2": "That's when I discovered the transformative power of intentional self-care—not as indulgence, but as survival.",
+        "text_3": "The Golden Petal Bath Co. was born from that realization: we all deserve products that honor our need for rest.",
+        "cta_text": "",
+        "cta_link": "",
+        "quote_text": "We create sanctuary in a bottle.",
+        "quote_author": "Founder",
+        "reverse_layout": false,
+        "bg_color": "#0a0a0a",
+        "text_color": "#ffffff",
+        "accent_color": "#a88b7d"
+      }
+    },
+    "gpbc_about_values": {
+      "type": "GPBC-about-values",
+      "blocks": {
+        "value_1": {
+          "type": "value",
+          "settings": {
+            "icon": "heart",
+            "title": "Radical Softness",
+            "description": "Self-care isn't selfish—it's survival. Every product honors your need for rest."
+          }
+        },
+        "value_2": {
+          "type": "value",
+          "settings": {
+            "icon": "leaf",
+            "title": "Intentional Ingredients",
+            "description": "We source botanicals that actually work, skipping trends for time-tested efficacy."
+          }
+        },
+        "value_3": {
+          "type": "value",
+          "settings": {
+            "icon": "hand",
+            "title": "Small Batch Care",
+            "description": "Each product is crafted in limited quantities to ensure freshness and quality."
+          }
+        },
+        "value_4": {
+          "type": "value",
+          "settings": {
+            "icon": "shield",
+            "title": "Transparency Always",
+            "description": "You deserve to know exactly what you're putting on your skin. No secrets, no compromises."
+          }
+        }
+      },
+      "block_order": [
+        "value_1",
+        "value_2",
+        "value_3",
+        "value_4"
+      ],
+      "settings": {
+        "label": "What We Believe",
+        "heading": "Our Core Values",
+        "intro_text": "These principles guide every product we create and every decision we make.",
+        "bg_color": "#0a0a0a",
+        "text_color": "#ffffff",
+        "accent_color": "#a88b7d",
+        "glow_color_1": "#a88b7d",
+        "glow_color_2": "#6b7c6b"
+      }
+    },
+    "gpbc_about_links": {
+      "type": "GPBC-about-links-scroller",
+      "blocks": {
+        "link_card_1": {
+          "type": "link_card",
+          "settings": {
+            "tag": "Process",
+            "title": "Our Process",
+            "description": "The quiet, careful ritual behind every GPBC formula.",
+            "link": "https://the-golden-petal-bath-co.myshopify.com/pages/process"
+          }
+        },
+        "link_card_2": {
+          "type": "link_card",
+          "settings": {
+            "tag": "Ingredients",
+            "title": "Our Ingredients",
+            "description": "Meet the botanicals and minerals we choose for radical softness.",
+            "link": "https://the-golden-petal-bath-co.myshopify.com/pages/ingredients"
+          }
+        }
+      },
+      "block_order": [
+        "link_card_1",
+        "link_card_2"
+      ],
+      "settings": {
+        "label": "Explore More",
+        "heading": "Go Deeper",
+        "intro_text": "Learn about the rituals and ingredients that make every GPBC product a sanctuary.",
+        "view_all_text": "View All",
+        "view_all_link": "",
+        "bg_color": "#0a0a0a",
+        "text_color": "#ffffff",
+        "accent_color": "#a88b7d"
+      }
+    },
+    "gpbc_about_commitment": {
+      "type": "GPBC-about-commitment",
+      "blocks": {
+        "statement_1": {
+          "type": "statement",
+          "settings": {
+            "statement": "We will never use ingredients we wouldn't use on ourselves."
+          }
+        },
+        "statement_2": {
+          "type": "statement",
+          "settings": {
+            "statement": "Every product will be crafted in small batches for quality over quantity."
+          }
+        },
+        "statement_3": {
+          "type": "statement",
+          "settings": {
+            "statement": "We choose sustainable practices, even when they cost more."
+          }
+        },
+        "statement_4": {
+          "type": "statement",
+          "settings": {
+            "statement": "Your trust is sacred—we'll never take it for granted."
+          }
+        }
+      },
+      "block_order": [
+        "statement_1",
+        "statement_2",
+        "statement_3",
+        "statement_4"
+      ],
+      "settings": {
+        "label": "Our Commitment",
+        "heading": "We Promise You This",
+        "intro_text": "These aren't just words—they're the foundation of everything we create.",
+        "cta_text": "SHOP OUR COLLECTION",
+        "cta_link": "/collections/all",
+        "image_opacity": 40,
+        "bg_color": "#1c261e",
+        "overlay_color": "#0a0a0a",
+        "text_color": "#ffffff"
+      }
+    }
+  },
+  "order": [
+    "gpbc_about_hero",
+    "gpbc_about_story",
+    "gpbc_about_values",
+    "gpbc_about_links",
+    "gpbc_about_commitment"
+  ]
+}

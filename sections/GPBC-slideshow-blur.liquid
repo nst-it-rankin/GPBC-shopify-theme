@@ -1,0 +1,338 @@
+{% comment %}
+  Andrew's "Staging Area" Slider - Final Polish
+  ---------------------------------------------
+  - Fixed Blur: Blur is applied instantly before appearing.
+  - Layout: Added extra padding to the left of the text.
+  - New Feature: "Read More" button added.
+{% endcomment %}
+
+<style>
+  /* --- GLOBAL CONTAINER --- */
+  #shopify-section-{{ section.id }} .staging-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: {{ section.settings.bg_color }};
+    color: {{ section.settings.text_color }};
+  }
+
+  /* --- THE LAYOUT GRID --- */
+  #shopify-section-{{ section.id }} .layout-grid {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 10;
+    pointer-events: none; /* Images below need to move, so we click through layout */
+  }
+
+  .zone-main { flex: 1; } 
+  
+  .zone-text { 
+    flex: 1; 
+    display: flex; 
+    flex-direction: column;
+    justify-content: center;
+    /* ANDREW UPDATED: Added big 120px padding on the left */
+    padding: 60px 60px 60px 120px; 
+    pointer-events: auto; /* Re-enable clicks for the button */
+  }
+
+  /* TYPOGRAPHY */
+  .st-title { 
+    font-size: 3.5rem; 
+    margin-bottom: 20px; 
+    line-height: 1; 
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5); 
+  }
+
+  .st-desc { 
+    font-size: 1.2rem; 
+    line-height: 1.5; 
+    max-width: 550px; 
+    margin-bottom: 30px;
+    text-shadow: 0 1px 5px rgba(0,0,0,0.5); 
+  }
+
+  /* THE NEW BUTTON */
+  .st-btn {
+    display: inline-block;
+    width: fit-content;
+    padding: 12px 30px;
+    border: 1px solid {{ section.settings.text_color }};
+    color: {{ section.settings.text_color }};
+    text-decoration: none;
+    text-transform: uppercase;
+    font-weight: bold;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+  }
+
+  .st-btn:hover {
+    background-color: {{ section.settings.text_color }};
+    color: {{ section.settings.bg_color }};
+  }
+
+  /* --- THE MOVING IMAGES --- */
+  .image-actor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50vw; 
+    height: 100vh;
+    object-fit: cover;
+    
+    /* Smooth 2.5s transition */
+    transition: transform 2.5s cubic-bezier(0.6, 0, 0.4, 1), filter 2.5s ease;
+    z-index: 1;
+    will-change: transform, filter; /* Optimizes performance */
+  }
+
+  /* 1. ACTIVE: clear and bright */
+  .image-actor[data-state="active"] {
+    transform: translate(0, 0);
+    filter: blur(0px) brightness(100%);
+    z-index: 2;
+  }
+
+  /* 2. WAITING: Hidden behind text - DARK & BLURRY */
+  .image-actor[data-state="waiting"] {
+    transform: translate(100%, 0); 
+    filter: blur(20px) brightness(0.3) grayscale(20%); 
+    z-index: 1;
+  }
+
+  /* 3. EXITING: Moving off left */
+  .image-actor[data-state="exiting"] {
+    transform: translate(-100%, 0);
+    filter: blur(5px) brightness(80%);
+    z-index: 1;
+  }
+
+  /* 4. HIDDEN (Reset state) */
+  .image-actor[data-state="hidden"] {
+    transform: translate(100%, 0);
+    /* We ensure it's blurry even when hidden so it doesn't "pop" in */
+    filter: blur(20px) brightness(0.3); 
+    opacity: 0;
+    transition: none; 
+  }
+
+  /* --- MOBILE LAYOUT --- */
+  @media (max-width: 768px) {
+    #shopify-section-{{ section.id }} .layout-grid {
+      flex-direction: column;
+    }
+
+    .zone-text {
+      padding: 30px 20px; /* Standard mobile padding */
+      justify-content: flex-start;
+      padding-top: 50px;
+      text-align: center;
+      align-items: center; /* Center the button */
+    }
+
+    .st-title { font-size: 2.5rem; }
+    .st-desc { font-size: 1rem; }
+
+    .image-actor {
+      width: 100vw;
+      height: 50vh; 
+    }
+
+    /* Mobile State Logic (Vertical) */
+    .image-actor[data-state="active"] { transform: translate(0, 0); }
+    .image-actor[data-state="waiting"] { transform: translate(0, 100%); }
+    .image-actor[data-state="exiting"] { transform: translate(0, -100%); }
+    .image-actor[data-state="hidden"] { transform: translate(0, 100%); }
+  }
+</style>
+
+<div class="staging-container" id="stage-{{ section.id }}">
+  
+  <div id="image-pool-{{ section.id }}">
+    {% for block in section.blocks %}
+      {% if block.settings.image != blank %}
+        <img src="{{ block.settings.image | image_url: width: 1400 }}" 
+             class="image-actor" 
+             data-state="hidden"
+             loading="lazy">
+      {% else %}
+         {{ 'lifestyle-1' | placeholder_svg_tag: 'image-actor' }}
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="layout-grid">
+    <div class="zone-main"></div> 
+    <div class="zone-text">
+      <h2 class="st-title">{{ section.settings.title }}</h2>
+      <div class="st-desc">{{ section.settings.richtext }}</div>
+      
+      {% if section.settings.link_text != blank %}
+        <a href="{{ section.settings.link_url }}" class="st-btn">{{ section.settings.link_text }}</a>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<script>
+  (function() {
+    const sectionId = "{{ section.id }}";
+    const images = Array.from(document.querySelectorAll(`#image-pool-${sectionId} .image-actor`));
+    const intervalTime = {{ section.settings.autoplay_speed }} * 1000;
+    
+    let activeIndex = 0;
+    let waitingIndex = 1;
+
+    if (images.length < 2) return;
+
+    // Initialization
+    function init() {
+      // 1. Reset everyone to hidden
+      images.forEach(img => img.setAttribute('data-state', 'hidden'));
+      
+      // 2. Set Active (Clear)
+      images[activeIndex].setAttribute('data-state', 'active');
+      
+      // 3. Set Waiting (Blurry)
+      // We force opacity 1 here
+      images[waitingIndex].style.opacity = '1';
+      images[waitingIndex].setAttribute('data-state', 'waiting');
+    }
+
+    function cycleImages() {
+      // Move current Active -> Exiting
+      const outgoing = images[activeIndex];
+      outgoing.setAttribute('data-state', 'exiting');
+
+      // Move current Waiting -> Active
+      const incoming = images[waitingIndex];
+      incoming.setAttribute('data-state', 'active');
+
+      // PREPARE NEXT IMAGE
+      let nextWaitingIndex = waitingIndex + 1;
+      if (nextWaitingIndex >= images.length) nextWaitingIndex = 0;
+
+      const nextUp = images[nextWaitingIndex];
+      
+      // --- THE MAGIC FIX ---
+      // 1. Turn off animation
+      nextUp.style.transition = 'none';
+      
+      // 2. Teleport to waiting position AND apply blur immediately
+      nextUp.setAttribute('data-state', 'waiting'); // Applies blur(20px) via CSS
+      nextUp.style.opacity = '0'; // Hide it for a split second
+      
+      // 3. Force Browser to calculate the blur right now (Reflow)
+      void nextUp.offsetWidth; 
+
+      // 4. Turn animation back on and fade in
+      // We set style.opacity to 1 so it appears, but since it's already blurred
+      // and in position, the user just sees a blurry image appear.
+      nextUp.style.transition = ''; 
+      nextUp.style.opacity = '1';
+
+      // Update Indices
+      activeIndex = waitingIndex;
+      waitingIndex = nextWaitingIndex;
+      
+      // Cleanup exiting image later
+      setTimeout(() => {
+        if(outgoing.getAttribute('data-state') === 'exiting') {
+           outgoing.setAttribute('data-state', 'hidden');
+        }
+      }, 2500); 
+    }
+
+    init();
+    setInterval(cycleImages, intervalTime);
+
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Slideshow Blur",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "FOUNDER"
+    },
+    {
+      "type": "richtext",
+      "id": "richtext",
+      "label": "Story",
+      "default": "<p>I made this with my own two hands and a lot of coffee.</p>"
+    },
+    {
+      "type": "text",
+      "id": "link_text",
+      "label": "Button Text",
+      "default": "Read Their Story"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Button Link"
+    },
+    {
+      "type": "header",
+      "content": "Visual Settings"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "min": 4,
+      "max": 12,
+      "step": 0.5,
+      "unit": "sec",
+      "label": "Slide Interval",
+      "default": 6
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image_block",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Upload Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Slideshow Blur",
+      "blocks": [
+        { "type": "image_block" },
+        { "type": "image_block" },
+        { "type": "image_block" }
+      ]
+    }
+  ]
+}
+{% endschema %}
